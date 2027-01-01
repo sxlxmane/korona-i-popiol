@@ -503,12 +503,22 @@ void AKoronaPogoda::Dzwieki(float Delta)
 	const float Sucho = FMath::Clamp(1.f - D * 3.f, 0.f, 1.f) * (1.f - 0.7f * W);
 	const float Dz = FMath::SmoothStep(-2.f, 6.f, WysokoscSlonca), Swit = FMath::Exp(-FMath::Square((Godzina - 5.5f) / 1.2f));
 	const float Przyroda = FKoronaUstawienia::Glos(EKoronaGlos::Przyroda), Ulewa = FKoronaUstawienia::Glos(EKoronaGlos::Burza);
-	auto Glos = [&](const TCHAR* N, float V, bool bBurza = false) { if (auto* A = Glosy.Find(N)) (*A)->SetVolumeMultiplier(FMath::Max(V * (bBurza ? Ulewa : Przyroda), 0.0001f)); };
+	// Pod dachem świat cichnie i głuchnie (filtr dolnoprzepustowy), a wichurę za ścianami słychać już przy słabszym wietrze.
+	const float Izba = Wnetrze;
+	auto Glos = [&](const TCHAR* N, float V, bool bBurza = false, float WIzbie = 0.2f)
+	{
+		auto* A = Glosy.Find(N);
+		if (!A) return;
+		(*A)->SetVolumeMultiplier(FMath::Max(V * FMath::Lerp(1.f, WIzbie, Izba) * (bBurza ? Ulewa : Przyroda), 0.0001f));
+		(*A)->SetLowPassFilterEnabled(WIzbie < 1.f && Izba > 0.01f);
+		(*A)->SetLowPassFilterFrequency(FMath::Lerp(20000.f, 1400.f, Izba));
+	};
 	Glos(TEXT("wind_1"), (0.10f + 0.75f * W) * (0.45f + 0.55f * P));
-	Glos(TEXT("gale_1"), FMath::SmoothStep(0.5f, 1.f, W) * (0.5f + 0.5f * P) * 0.9f);
+	const float Wichura = FMath::Lerp(FMath::SmoothStep(0.5f, 1.f, W) * (0.5f + 0.5f * P), FMath::SmoothStep(0.35f, 0.9f, W) * (0.85f + 0.15f * P), Izba);
+	Glos(TEXT("gale_1"), Wichura * 0.9f, false, 1.f);
 	Glos(TEXT("trawa_szum"), FMath::Min(0.05f + 0.75f * W, 0.6f) * (0.25f + 0.75f * P * P) * (1.f - 0.6f * D));
-	Glos(TEXT("rainlight_1"), FMath::Min(D * 2.2f, 1.f) * (1.f - 0.6f * FMath::SmoothStep(0.5f, 1.f, D)) * 0.8f, true);
-	Glos(TEXT("rainheavy_1"), FMath::SmoothStep(0.35f, 1.f, D) * 0.9f, true);
+	Glos(TEXT("rainlight_1"), FMath::Min(D * 2.2f, 1.f) * (1.f - 0.6f * FMath::SmoothStep(0.5f, 1.f, D)) * 0.8f, true, 0.45f);
+	Glos(TEXT("rainheavy_1"), FMath::SmoothStep(0.35f, 1.f, D) * 0.9f, true, 0.45f);
 	Glos(TEXT("birds_1"), Sucho * Dz * 0.35f);
 	Glos(TEXT("dawnbirds_1"), Sucho * Swit * 0.45f);
 	Glos(TEXT("crickets_1"), Sucho * (1.f - Dz) * 0.3f);

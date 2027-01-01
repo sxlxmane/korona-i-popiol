@@ -34,7 +34,7 @@ FKoronaUstawienia& FKoronaUstawienia::Daj()
 		FKoronaUstawienia Z;
 		if (!GConfig) return Z;
 		for (int32 i = 0; i < int32(EKoronaGlos::Ile); ++i) { GConfig->GetFloat(Dzial, Klucze[i], Z.Glosy[i], GGameUserSettingsIni); Z.Glosy[i] = FMath::Clamp(Z.Glosy[i], 0.f, 1.f); }
-		GConfig->GetBool(Dzial, TEXT("MuzykaWGrze"), Z.bMuzykaWGrze, GGameUserSettingsIni);
+		GConfig->GetBool(Dzial, TEXT("MuzykaPrzyGrze"), Z.bMuzykaWGrze, GGameUserSettingsIni);
 		GConfig->GetBool(Dzial, TEXT("CiszaWTle"), Z.bCiszaWTle, GGameUserSettingsIni);
 		GConfig->GetFloat(Dzial, TEXT("PoleWidzenia"), Z.Pole, GGameUserSettingsIni);
 		GConfig->GetFloat(Dzial, TEXT("Jasnosc"), Z.Jasnosc, GGameUserSettingsIni);
@@ -72,7 +72,7 @@ void FKoronaUstawienia::Zapisz(bool bNaDysk) const
 {
 	if (!GConfig) return;
 	for (int32 i = 0; i < int32(EKoronaGlos::Ile); ++i) GConfig->SetFloat(Dzial, Klucze[i], Glosy[i], GGameUserSettingsIni);
-	GConfig->SetBool(Dzial, TEXT("MuzykaWGrze"), bMuzykaWGrze, GGameUserSettingsIni);
+	GConfig->SetBool(Dzial, TEXT("MuzykaPrzyGrze"), bMuzykaWGrze, GGameUserSettingsIni);
 	GConfig->SetBool(Dzial, TEXT("CiszaWTle"), bCiszaWTle, GGameUserSettingsIni);
 	GConfig->SetFloat(Dzial, TEXT("PoleWidzenia"), Pole, GGameUserSettingsIni);
 	GConfig->SetFloat(Dzial, TEXT("Jasnosc"), Jasnosc, GGameUserSettingsIni);
@@ -113,8 +113,8 @@ bool UKoronaMuzyka::Tik(float Delta)
 	if (!W || !W->HasBegunPlay() || IsRunningDedicatedServer()) return true;
 	const AKoronaSterowanie* S = Cast<AKoronaSterowanie>(W->GetFirstPlayerController());
 	const bool bMenu = S && S->WMenuGlownym(), bMa = bMenu || (S && U.bMuzykaWGrze);
-	// wejście 3,5 s, wyjście 5 s; w grze ciszej niż w menu
-	Poziom = FMath::FInterpConstantTo(Poziom, bMa ? (bMenu ? 1.f : 0.45f) : 0.f, FMath::Min(Delta, 0.1f), bMa ? 1.f / 3.5f : 1.f / 5.f);
+	// wejście 3,5 s, wyjście 5 s; w grze bardzo cicho (ok. 1/12 poziomu z menu)
+	Poziom = FMath::FInterpConstantTo(Poziom, bMa ? (bMenu ? 1.f : 0.35f) : 0.f, FMath::Min(Delta, 0.1f), bMa ? 1.f / 3.5f : 1.f / 5.f);
 	if (Poziom <= 0.f) { if (Gra) { Gra->Stop(); Gra = nullptr; } return true; }
 	if (!Gra || !Gra->IsPlaying())
 	{

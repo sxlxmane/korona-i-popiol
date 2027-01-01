@@ -1,4 +1,4 @@
-"""Siatki deszczu, rozprysków i piorunów (GLB) oraz szum trawy (WAV).  python pogoda_dane.py <folder wyjściowy>"""
+"""Siatki deszczu, rozprysków i piorunów (GLB).  python pogoda_dane.py <folder wyjściowy>"""
 import json, struct, sys, wave
 from pathlib import Path
 import numpy as np
@@ -49,15 +49,4 @@ for nr in range(3):
                 o_ = np.array(o); P += [a - o_ * s1, a + o_ * s1, b + o_ * s2, b - o_ * s2]; U += [[0, a[2] / 900], [1, a[2] / 900], [1, b[2] / 900], [0, b[2] / 900]]
     glb(f"Piorun_{nr}", P, U, kwadraty(len(P) // 4))
 
-# szum trawy: przefiltrowany szum z drobnymi szelestami; liczony kołowo, więc pętla nie ma styku
-SR, S = 48000, 20; n = SR * S; f = np.fft.rfftfreq(n, 1 / SR); kan = []
-def pasmo(lo, hi): return np.fft.irfft(np.fft.rfft(rng.normal(size=n)) * np.exp(-(np.log(np.maximum(f, 1) / np.sqrt(lo * hi)) / np.log(hi / lo) * 1.7) ** 2), n)
-def obw(hz):
-    e = np.fft.irfft(np.fft.rfft(rng.normal(size=n)) * (f < hz), n); return np.clip(.5 + .28 * e / e.std(), 0, 1)
-wsp = obw(.35)
-for _ in range(2):
-    a, b, d = pasmo(1800, 5200), pasmo(4500, 11000), pasmo(350, 1100)
-    kan.append(a / a.std() * (.35 + .65 * obw(9) ** 2) * (.4 + .6 * wsp) + .55 * b / b.std() * obw(28) ** 3 + .22 * d / d.std() * wsp)
-x = np.stack(kan, 1); x = (x / np.abs(x).max() * 30000).astype("<i2")
-with wave.open(str(OUT / "trawa_szum.wav"), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(x.tobytes())
 print([(p.name, p.stat().st_size // 1024) for p in OUT.iterdir()])

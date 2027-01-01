@@ -12,7 +12,7 @@ enum class EKoronaGlos : uint8 { Ogolna, Muzyka, Przyroda, Burza, Kroki, Praca, 
 struct FKoronaUstawienia
 {
 	float Glosy[int32(EKoronaGlos::Ile)] = { 0.8f, 0.7f, 1.f, 1.f, 1.f, 1.f };
-	bool bMuzykaWGrze = false, bCiszaWTle = true;
+	bool bMuzykaWGrze = true, bCiszaWTle = true;
 	float Pole = 75.f, Jasnosc = 2.2f, Ostrosc = 0.f, Interfejs = 1.f;
 	int32 Siatka = 1;      // oczko siatki budowania: 1, 2 albo 4 połówki metra
 	bool bMgla = true, bRozmycie = true, bPoswiata = true, bKlatki = false;

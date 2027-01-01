@@ -1,6 +1,6 @@
 # Korona i popiół: what changed
 
-What changed on 1 January 2027. Version 0.1.2.
+What changed on 1 January 2027. Version 0.1.3.
 
 ![The new main menu. The king looks over his valley at sunset.](obrazy/menu.jpg)
 
@@ -11,6 +11,13 @@ What changed on 1 January 2027. Version 0.1.2.
 1. Download [the installer](https://github.com/sxlxmane/korona-i-popiol/releases/latest/download/KoronaIPopiol-Instalator.exe), one small file, and run it. Windows warns about unsigned games: choose “More info”, then “Run anyway”.
 2. Pick a folder and click **Zainstaluj**. It shows speed, percentage and time left, and puts a shortcut on the desktop.
 3. For two players: both join the same Radmin VPN or Hamachi network. One opens the kingdom, the other types in the address.
+
+## New in 0.1.3: sound
+
+- **Every sound effect is new:** real recordings for footsteps on earth and mud, the axe, falling trees, wind, rain, thunder, birds and crickets.
+- **Indoors sounds like indoors:** under a roof the world goes quiet and muffled, and a strong wind howls outside.
+- **Music in game:** The Great Sea now plays very quietly while you build. You can switch it off in the sound options.
+- **Faster “Kinowa” graphics level.**
 
 ## New in 0.1.2: menus, options and music
 
@@ -104,7 +111,6 @@ What changed on 1 January 2027. Version 0.1.2.
 
 ## Not in yet
 
-- **Cinematic quality:** still slow. Very high is recommended until the next update.
 - **Castle hill:** the ground is unchanged, waiting for a yes.
 - **Sheep, cows, horses, oxen:** no free realistic ones found on Fab so far.
 - **Fighting and hunting:** wolves only threaten for now.
