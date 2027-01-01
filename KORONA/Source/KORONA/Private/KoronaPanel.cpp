@@ -18,7 +18,7 @@ namespace
 	FString Strona(float Kat)
 	{
 		// w grze północ to -Y, wschód to +X
-		static const TCHAR* N[8] = { TEXT("na wschód"), TEXT("na płd.-wschód"), TEXT("na południe"), TEXT("na płd.-zachód"), TEXT("na zachód"), TEXT("na płn.-zachód"), TEXT("na północ"), TEXT("na płn.-wschód") };
+		static const TCHAR* N[8] = { TEXT("wschód"), TEXT("płd.-wsch."), TEXT("południe"), TEXT("płd.-zach."), TEXT("zachód"), TEXT("płn.-zach."), TEXT("północ"), TEXT("płn.-wsch.") };
 		return N[FMath::RoundToInt(Kat / 45.f) & 7];
 	}
 }
@@ -58,7 +58,7 @@ void SKoronaPanel::Construct(const FArguments& A)
 	const bool bGosc = W.IsValid() && W->GetNetMode() == NM_Client;
 	TSharedRef<SWidget> Srodek = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[ bGosc ? Akapit(TEXT("Pogodą i czasem rządzi gospodarz. Tu widzisz, jak jest w jego królestwie."), Tekst(16), Cichy) : SNullWidget::NullWidget ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 4)[ Naglowek(TEXT("PORA DNIA")) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[ Naglowek(TEXT("PORA DNIA")) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Pory ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 6, 2, 0)
 				[
@@ -71,13 +71,13 @@ void SKoronaPanel::Construct(const FArguments& A)
 						[W] { return W.IsValid() ? FString::Printf(TEXT("%d min"), FMath::RoundToInt(W->DobaMinut)) : FString(); })
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 0)[ Przelacznik(TEXT("Czas płynie"), [W] { return W.IsValid() && W->bCzasPlynie; }, [W](bool b) { if (W.IsValid()) W->bCzasPlynie = b; }) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 4)[ Naglowek(TEXT("PORA ROKU")) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[ Naglowek(TEXT("PORA ROKU")) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Roku ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 6, 2, 0)
 				[
 					Suwak(TEXT("Wilgoć ziemi"), [W] { return W.IsValid() ? W->Wilgoc : 0.f; }, [W](float V) { if (W.IsValid()) W->Wilgoc = V; }, [W] { return W.IsValid() ? Procent(W->Wilgoc) : FString(); })
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 4)[ Naglowek(TEXT("POGODA")) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 2)[ Naglowek(TEXT("POGODA")) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Pogody ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 8, 2, 0)[ Pole(TEXT("Chmury"), &FKoronaStanPogody::Chmury) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 0)[ Pole(TEXT("Deszcz"), &FKoronaStanPogody::Deszcz) ]
@@ -86,7 +86,7 @@ void SKoronaPanel::Construct(const FArguments& A)
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 0)[ Pole(TEXT("Wiatr"), &FKoronaStanPogody::Wiatr) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 0)
 				[
-					Suwak(TEXT("Kierunek wiatru"), [W] { return W.IsValid() ? W->KierunekWiatru / 360.f : 0.f; }, [W](float V) { if (W.IsValid()) W->KierunekWiatru = V * 360.f; },
+					Suwak(TEXT("Wiatr wieje na"), [W] { return W.IsValid() ? W->KierunekWiatru / 360.f : 0.f; }, [W](float V) { if (W.IsValid()) W->KierunekWiatru = V * 360.f; },
 						[W] { return W.IsValid() ? Strona(W->KierunekWiatru) : FString(); })
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(2, 2)
@@ -94,21 +94,8 @@ void SKoronaPanel::Construct(const FArguments& A)
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[ Przelacznik(TEXT("Pogoda zmienia się sama"), [W] { return W.IsValid() && W->bZmienna; }, [W](bool b) { if (W.IsValid()) W->bZmienna = b; }) ]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, 4, 0, 0)[ Maly((TEXT("Uderz piorunem")), [W] { if (W.IsValid()) W->Piorun(); }) ]
-				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 4)[ Naglowek(TEXT("DŹWIĘK")) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(2, 0)
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
-					[
-						Suwak(TEXT("Głośność (klawisze - i +)"), [W] { return W.IsValid() ? W->Glosnosc : 0.f; }, [W](float V) { if (W.IsValid()) W->UstawGlosnosc(V); }, [W] { return W.IsValid() ? Procent(W->Glosnosc) : FString(); })
-					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 0, 0)
-					[
-						Maly((TEXT("Wycisz")), [W, Dawna = 0.8f]() mutable { if (!W.IsValid()) return; if (W->Glosnosc > 0.f) { Dawna = W->Glosnosc; W->UstawGlosnosc(0.f); } else W->UstawGlosnosc(Dawna); }, [W] { return W.IsValid() && W->Glosnosc <= 0.f; })
-					]
 				];
-	// pogodę ustawia gospodarz, gość może tylko zmienić głośność (klawisze - i +)
+	// pogodę ustawia gospodarz; głośność jest w opcjach
 	if (bGosc) Srodek->SetEnabled(false);
 
 	ChildSlot.HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(24)

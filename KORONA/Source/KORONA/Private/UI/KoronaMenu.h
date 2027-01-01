@@ -7,7 +7,7 @@ class SBox;
 
 /**
  * Menu główne i menu w trakcie gry (Esc). Tłem jest żywy świat: kamera powoli płynie między pięknymi miejscami,
- * nad nią winieta, iskry i drewniane tablice. Z menu głównego wchodzi się do gry bez wczytywania.
+ * nad nią winieta, iskry i okna z ciemnego szkła. Z menu głównego wchodzi się do gry bez wczytywania.
  */
 class SKoronaMenu : public SCompoundWidget
 {
@@ -22,6 +22,8 @@ public:
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& G, const FKeyEvent& K) override;
 	void Pokaz(EStrona S);
+	void PokazKarte(int32 K);
+	void Przewin(float Ile);
 	/** 0 to pełny obraz, 1 to czerń; kamera menu ściemnia przy zmianie miejsca. */
 	float Ciemno = 0.f;
 
@@ -34,6 +36,8 @@ private:
 	TSharedRef<SWidget> Pytanie(const FString& Tytul, const FString& Tresc, const FString& Tak, TFunction<void()> Akcja);
 	TSharedRef<SWidget> Aktualizacja();
 	TSharedRef<SWidget> Karta(int32 K);
+	void Zalecane();
+	void Sprawdz(float);
 
 	TWeakObjectPtr<AKoronaSterowanie> S;
 	bool bWGrze = false;
@@ -42,5 +46,6 @@ private:
 	float Wejscie = 0.f, WejscieStrony = 0.f;
 	FString Adres, Poprzedni;
 	TSharedPtr<SBox> MiejsceStrony, MiejsceKarty, MiejsceAkt;
+	TSharedPtr<class SScrollBox> Przewijanie;
 	TSharedPtr<SWidget> Kolumna;
 };

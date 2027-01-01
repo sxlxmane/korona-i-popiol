@@ -53,9 +53,9 @@ namespace
 			Dodaj(TEXT("miejsca"), [](const FJsonObject& P, FZnak& N)
 			{
 				static const TMap<FString, TPair<const TCHAR*, int32>> I = {
-					{ TEXT("miasto"), { TEXT("med_dom"), 1 } }, { TEXT("zamek"), { TEXT("med_dwor"), 1 } }, { TEXT("straznica"), { TEXT("med_lucznik"), 1 } }, { TEXT("ruiny"), { TEXT("med_ksiadz"), 1 } }, { TEXT("wilki"), { TEXT("med_lowca"), 1 } }, { TEXT("zboje"), { TEXT("med_zbrojny"), 1 } },
-					{ TEXT("zloze_wegiel"), { TEXT("med_weglarz"), 2 } }, { TEXT("zloze_zelazo"), { TEXT("med_gornik"), 2 } }, { TEXT("zloze_glina"), { TEXT("med_garncarz"), 2 } }, { TEXT("zloze_kamien"), { TEXT("med_kamieniarz"), 2 } },
-					{ TEXT("zbior_drewno"), { TEXT("med_drwal"), 2 } }, { TEXT("zbior_zboze"), { TEXT("med_rolnik"), 2 } }, { TEXT("zbior_welna"), { TEXT("med_pasterz"), 2 } }, { TEXT("zbior_ryby"), { TEXT("med_rybak"), 2 } }, { TEXT("most"), { TEXT("med_miejsce"), 3 } }, { TEXT("brod"), { TEXT("med_miejsce"), 3 } } };
+					{ TEXT("miasto"), { TEXT("ikona_dom"), 1 } }, { TEXT("zamek"), { TEXT("ikona_dwor"), 1 } }, { TEXT("straznica"), { TEXT("ikona_lucznik"), 1 } }, { TEXT("ruiny"), { TEXT("ikona_ksiadz"), 1 } }, { TEXT("wilki"), { TEXT("ikona_lowca"), 1 } }, { TEXT("zboje"), { TEXT("ikona_zbrojny"), 1 } },
+					{ TEXT("zloze_wegiel"), { TEXT("ikona_weglarz"), 2 } }, { TEXT("zloze_zelazo"), { TEXT("ikona_gornik"), 2 } }, { TEXT("zloze_glina"), { TEXT("ikona_garncarz"), 2 } }, { TEXT("zloze_kamien"), { TEXT("ikona_kamieniarz"), 2 } },
+					{ TEXT("zbior_drewno"), { TEXT("ikona_drwal"), 2 } }, { TEXT("zbior_zboze"), { TEXT("ikona_rolnik"), 2 } }, { TEXT("zbior_welna"), { TEXT("ikona_pasterz"), 2 } }, { TEXT("zbior_ryby"), { TEXT("ikona_rybak"), 2 } }, { TEXT("most"), { TEXT("ikona_miejsce"), 3 } }, { TEXT("brod"), { TEXT("ikona_miejsce"), 3 } } };
 				const auto* X = I.Find(P.GetStringField(TEXT("typ")));
 				N.Waga = X ? X->Value : -1;
 				if (X) N.Ikona = X->Key;
@@ -96,9 +96,14 @@ namespace
 			const FVector2D R = G.GetLocalSize();
 			const double Sk = Skala(G);
 			FSlateDrawElement::MakeBox(L, W, G.ToPaintGeometry(FVector2D(2 * Pol * Sk, 2 * Pol * Sk), FSlateLayoutTransform(NaArkusz(G, FVector2D(-Pol, -Pol)))), Obraz(TEXT("mapa")));
-			auto Ikona = [&](int32 War, const FString& N, const FVector2D& P, double Bok, double Kat = 0.0)
+			auto Ikona = [&](int32 War, const FString& N, const FVector2D& P, double Bok, double Kat, const FLinearColor& Barwa)
 			{
-				FSlateDrawElement::MakeRotatedBox(L, War, G.ToPaintGeometry(FVector2D(Bok, Bok), FSlateLayoutTransform(P - FVector2D(Bok, Bok) * 0.5)), Obraz(N), ESlateDrawEffect::None, float(FMath::DegreesToRadians(Kat)));
+				FSlateDrawElement::MakeRotatedBox(L, War, G.ToPaintGeometry(FVector2D(Bok, Bok), FSlateLayoutTransform(P - FVector2D(Bok, Bok) * 0.5)), Obraz(N), ESlateDrawEffect::None, float(FMath::DegreesToRadians(Kat)), TOptional<FVector2D>(), FSlateDrawElement::RelativeToElement, Barwa);
+			};
+			auto Kolko = [&](int32 War, const FString& N, const FVector2D& P, double Bok, bool bNad, bool bWazne)
+			{
+				FSlateDrawElement::MakeBox(L, War, G.ToPaintGeometry(FVector2D(Bok, Bok), FSlateLayoutTransform(P - FVector2D(Bok, Bok) * 0.5)), Plytka(FLinearColor(0.012f, 0.010f, 0.008f, 0.94f), float(Bok * 0.5), bNad ? Zloto : bWazne ? FLinearColor(0.80f, 0.53f, 0.20f, 0.75f) : FLinearColor(1.f, 0.95f, 0.86f, 0.25f), 1.5f), ESlateDrawEffect::None, FLinearColor(0.012f, 0.010f, 0.008f, 0.94f));
+				Ikona(War + 1, N, P, Bok * 0.6, 0.0, bNad || bWazne ? Zloto : Jasny);
 			};
 			auto Napisz = [&](int32 War, const FString& T, FVector2D P, const FSlateFontInfo& F, const FLinearColor& K, const FLinearColor& Cien)
 			{
@@ -136,9 +141,10 @@ namespace
 					continue;
 				}
 				if (Z.Waga == 3 && Zblizenie < 2.5) continue;
-				const double Bok = Z.Waga == 1 ? 46.0 : Z.Waga == 2 ? 32.0 : 24.0;
-				Ikona(W + 1, Z.Ikona, P, Bok);
-				if (FVector2D::Distance(P, Mysz) < Bok * 0.6) { Pod = Z.Nazwa; PodGdzie = P + FVector2D(0, Bok * 0.5 + 2); }
+				const double Bok = Z.Waga == 1 ? 40.0 : Z.Waga == 2 ? 30.0 : 22.0;
+				const bool bNad = FVector2D::Distance(P, Mysz) < Bok * 0.6;
+				Kolko(W + 1, Z.Ikona, P, Bok, bNad, Z.Waga == 1);
+				if (bNad) { Pod = Z.Nazwa; PodGdzie = P + FVector2D(0, Bok * 0.5 + 2); }
 				else if (Z.Waga == 1 && Zblizenie > 1.8) Napisz(W + 4, Z.Nazwa, P + FVector2D(0, Bok * 0.5), Tekst(15, true), Jasny, Obwodka);
 			}
 			if (!S.IsValid()) return W + 8;
@@ -154,7 +160,7 @@ namespace
 				const bool bJa = *It == S->GetPawn();
 				const FVector2D P = NaArkusz(G, FVector2D(It->GetActorLocation()));
 				const double Puls = bJa ? 1.0 + 0.06 * FMath::Sin(A.GetCurrentTime() * 3.0) : 1.0;
-				Ikona(W + 6, TEXT("znacznik_krola"), P, 52.0 * Puls, It->GetActorRotation().Yaw + 90.0);      // strzałka na obrazku patrzy w górę, czyli na północ (-Y)
+				Ikona(W + 6, TEXT("znacznik"), P, 44.0 * Puls, It->GetActorRotation().Yaw + 90.0, bJa ? FLinearColor(0.95f, 0.62f, 0.18f) : FLinearColor(0.35f, 0.62f, 0.95f));      // strzałka na obrazku patrzy w górę, czyli na północ (-Y)
 				if (const APlayerState* N = It->GetPlayerState(); N && !bJa) Napisz(W + 6, N->GetPlayerName().Replace(TEXT("_"), TEXT(" ")), P + FVector2D(0, 24), Tekst(17, true), Zloto, Obwodka);
 			}
 			if (!Pod.IsEmpty()) Napisz(W + 8, Pod, PodGdzie, Tekst(18, true), Jasny, Obwodka);
@@ -188,11 +194,11 @@ void SKoronaMapa::Construct(const FArguments& A)
 		[
 			Okno(TEXT("Mapa królestwa"),
 				SNew(SOverlay)
-				+ SOverlay::Slot()[ SNew(SBorder).BorderImage(Ramka(TEXT("pole"), 12.f)).Padding(FMargin(7))[ SNew(SKoronaArkusz, S) ] ]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(20)[ SNew(SImage).Image(Obraz(TEXT("med_kompas"), FVector2D(84, 84))).Visibility(EVisibility::HitTestInvisible) ]
+				+ SOverlay::Slot()[ SNew(SBorder).BorderImage(Ramka(ERamka::Pole)).Padding(FMargin(2))[ SNew(SKoronaArkusz, S) ] ]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(20)[ SNew(SBorder).BorderImage(Plytka(FLinearColor(0.012f, 0.010f, 0.008f, 0.85f), 30.f)).Padding(12).Visibility(EVisibility::HitTestInvisible)[ Znak(TEXT("kompas"), 36.f, Jasny) ] ]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 14)
-				[ SNew(SBorder).BorderImage(Ramka(TEXT("karta"), 16.f)).Padding(FMargin(18, 5, 18, 7)).Visibility(EVisibility::HitTestInvisible)[ Napis(TEXT("Kółko: bliżej i dalej   ·   przeciągnij: przesuń   ·   M: zamknij"), Tekst(15), Jasny) ] ],
-				1240.f, [W] { if (W.IsValid()) W->PrzelaczMape(); })
+				[ SNew(SBorder).BorderImage(Ramka(ERamka::Karta)).Padding(FMargin(16, 7)).Visibility(EVisibility::HitTestInvisible)[ Napis(TEXT("Kółko: bliżej i dalej   ·   przeciągnij: przesuń   ·   M: zamknij"), Tekst(15), Jasny) ] ],
+				1010.f, [W] { if (W.IsValid()) W->PrzelaczMape(); })
 		]
 	];
 }

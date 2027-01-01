@@ -389,6 +389,19 @@ def znak_zloty(f, n=128, z_cieniem=True):
     w = zloc(None, rysuj(f, n), n * .018, 9, (226, 184, 100))
     return cien(w, max(1, n // 48), 1, max(2, n // 40), .85) if z_cieniem else w
 
+def plaska(f, n, bok=96):
+    """Płaski biały znak; barwę nadaje gra."""
+    m = rysuj(f, bok); o = Image.new('RGBA', m.size, (255, 255, 255, 0)); o.putalpha(m); o.save(WY + 'ikona_' + n + '.png', optimize=True)
+
+def znacznik(n=96, k=4):
+    """Strzałka gracza na mapie: biała, grot patrzy w górę, ciemny brzeg."""
+    from PIL import ImageDraw, ImageFilter
+    b = n * k; m = Image.new('L', (b, b), 0)
+    ImageDraw.Draw(m).polygon([(b * .5, b * .1), (b * .8, b * .84), (b * .5, b * .68), (b * .2, b * .84)], fill=255)
+    brzeg = m.filter(ImageFilter.MaxFilter(4 * k + 1)).resize((n, n), Image.LANCZOS); m = m.resize((n, n), Image.LANCZOS)
+    o = Image.composite(Image.new('RGB', (n, n), (255, 255, 255)), Image.new('RGB', (n, n), (14, 11, 9)), m).convert('RGBA'); o.putalpha(brzeg)
+    o.save(WY + 'znacznik.png', optimize=True)
+
 def znak_w_medalionie(f, n=128, pierscien=(186, 142, 70), srodek=(52, 33, 22)):
     o = medalion(n, pierscien, srodek)
     z = znak_zloty(f, int(n * .60))
@@ -480,6 +493,7 @@ def main():
     zapisz(pieczec(znak=GAME_ICONS['dwor']), 'pieczec')
     zapisz(herb(), 'herb')
     zapisz(napis_zloty('Korona i popiół', 150), 'tytul')
+    znacznik()
     zapisz(ozdobnik(), 'ozdobnik')
     w = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
     yy, xx = np.mgrid[0:1024, 0:1024]; d = np.hypot(xx - 511.5, yy - 511.5) / 724
@@ -488,6 +502,7 @@ def main():
     isk = Image.new('RGBA', (64, 64), (255, 190, 90, 0)); isk.putalpha(obr(np.clip(1 - d, 0, 1) ** 2.2, 'L')); zapisz(isk, 'iskra')
     for n, f in ZNAKI.items():
         zapisz(znak_zloty(f, 96), 'znak_' + n)
+        plaska(f, n)
     for n, f in ZNAKI.items():
         zapisz(znak_w_medalionie(f, 96), 'med_' + n)
     zapisz(znak_w_medalionie(z_krol, 96, (240, 200, 110), (150, 36, 26)), 'med_krol')

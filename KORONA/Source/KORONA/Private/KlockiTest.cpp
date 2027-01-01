@@ -73,6 +73,49 @@ bool FKoronaMeshTest::RunTest(const FString&)
 	return true;
 }
 
+/** Jedna siatka: każdy klocek staje w jej oczkach niezależnie od rogu budowli, a model siedzi pośrodku swojego pola. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKoronaSiatkaTest, "Korona.Siatka",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FKoronaSiatkaTest::RunTest(const FString&)
+{
+	using namespace Korona;
+	const TSet<int64> Nic;
+	for (int32 K = 0; K < static_cast<int32>(EPiece::Count); ++K)
+	{
+		const EPiece Rodzaj = static_cast<EPiece>(K);
+		if (Rodzaj == EPiece::Dach) continue;
+		const TCHAR* Id = Info(Rodzaj).Id;
+		for (const int32 Oczko : { 1, 2, 4 })
+			for (int32 i = 0; i < 12; ++i)
+			{
+				FGrid G; G.Step = Oczko; G.Origin = FIntPoint(3 - i, 5 + i * 7);
+				FAim A; A.Point = FVector(i * 0.83 - 4.0, 0, 2.7 - i * 0.61); A.View = i % 2 ? FVector(1, 0, 0) : FVector(0, 0, -1);
+				const FPlacedPiece P = Snap(Rodzaj, A, {}, Nic, i % 4, 4, G).Piece;
+				if (!(IsGear(Rodzaj) && Gear(Rodzaj).Stand == EStand::Wall) && ((P.At.X + G.Origin.X) % Oczko || (P.At.Z + G.Origin.Y) % Oczko))
+				{ AddError(FString::Printf(TEXT("%s: poza siatką %d"), Id, Oczko)); break; }
+			}
+		if (!IsGear(Rodzaj)) continue;
+		// środek modelu względem środka pola, w cm
+		for (uint8 Rot = 0; Rot < 4; ++Rot)
+		{
+			FPlacedPiece P; P.Kind = Rodzaj; P.Rot = Rot;
+			FSurroundings O; O.Add(MakeArrayView(&P, 1));
+			TArray<FPieceMesh> S;
+			AppendMeshes(P, 0, 1, O, S);
+			FBox B(ForceInit);
+			for (const FPieceMesh& M : S) if (const UStaticMesh* N = AKoronaBudynek::Siatka(M.Mesh.ToString())) B += N->GetBoundingBox().TransformBy(M.Transform);
+			if (!B.IsValid) continue;
+			const FIntVector R = SizeOf(P);
+			const FVector D = B.GetCenter() - FVector(R.X, R.Z, 0) * UNIT_CM * 0.5;
+			const FVector W = B.GetSize() - FVector(R.X, R.Z, 0) * UNIT_CM;
+			if (Gear(Rodzaj).Stand != EStand::Wall && (FMath::Abs(D.X) > 3.0 || FMath::Abs(D.Y) > 3.0 || (Rot == 0 && (W.X > 6.0 || W.Y > 6.0))))
+				UE_LOG(LogTemp, Display, TEXT("SIATKA %s obrót %d: środek %.0f %.0f, wystaje %.0f %.0f, pole %d x %d"), Id, Rot, D.X, D.Y, W.X, W.Y, R.X, R.Z);
+		}
+	}
+	return true;
+}
+
 /** Zasady stawiania: nic się nie nakłada, obrysy są domknięte, luki dostają przycięte klocki, otwory wchodzą w ściany. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKoronaBuildTest, "Korona.Budowanie",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -329,6 +372,62 @@ bool FKoronaMuryTest::RunTest(const FString&)
 		TestEqual(Co + TEXT(": modele bez nakładania"), Podwojne, 0);
 		TestTrue(Co + TEXT(": modele bez dziur i poza klockami"), P.Num() == Z.Num() && P.Includes(Z));
 	};
+
+	// wszystko, co ma się dać ciągnąć, daje rząd; mury, palisady i gotowe ściany także zamknięty obrys
+	int32 Ciagnionych = 0;
+	for (int32 I = 0; I < (int32)EPiece::Count; ++I)
+	{
+		const EPiece K = (EPiece)I;
+		const FRowInfo R = Row(K);
+		if (!R.Parts.Num()) { if (Gear(K).bRow) UE_LOG(LogTemp, Display, TEXT("tylko pojedynczo: %s"), Info(K).Id); continue; }
+		++Ciagnionych;
+		for (const int32 Rot : {0, 1, 2, 3})
+			for (const FIntVector& Do : {FIntVector(41, 0, 3), FIntVector(-38, 0, 2), FIntVector(1, 0, 40), FIntVector(2, 0, -39)})
+			{
+				FPlacedPiece Start = Nominal(K);
+				Start.Rot = uint8(Rot);
+				const TArray<FPlacedPiece> L = Drag(Start, FIntVector::ZeroValue, Do, EShape::Line, Nic, {}, View);
+				const bool bX = FMath::Abs(Do.X) > FMath::Abs(Do.Z);
+				int32 Pole = 0, Dl = 0, A = MAX_int32, B = MIN_int32;
+				for (const FPlacedPiece& P : L) { const FIntVector S = SizeOf(P); Pole += S.X * S.Y * S.Z; const int32 Od = bX ? P.At.X : P.At.Z, W = bX ? S.X : S.Z; Dl += W; A = FMath::Min(A, Od); B = FMath::Max(B, Od + W); }
+				const FString N = FString::Printf(TEXT("%s rot %d do %d %d"), Info(K).Id, Rot, Do.X, Do.Z);
+				TestTrue(N + TEXT(": rząd"), L.Num() >= 2);
+				TestEqual(N + TEXT(": bez nakładania"), Occupied(L).Num(), Pole);
+				if (R.Gap == 0) TestEqual(N + TEXT(": bez dziur"), Dl, B - A);
+				if (R.bWall) TestTrue(N + TEXT(": sięga celu"), (bX ? Do.X : Do.Z) >= A && (bX ? Do.X : Do.Z) < B);
+			}
+		if (!R.bRing) continue;
+		for (const FIntVector& Do : {FIntVector(19, 0, 13), FIntVector(-17, 0, 15), FIntVector(-20, 0, -12)})
+		{
+			const TArray<FPlacedPiece> L = Drag(Nominal(K), FIntVector::ZeroValue, Do, EShape::Outline, Nic, {}, View);
+			const TSet<int64> Z = Occupied(L);
+			FIntVector A(MAX_int32), B(MIN_int32);
+			int32 Pole = 0;
+			for (const FPlacedPiece& P : L) { const FIntVector S = SizeOf(P); Pole += S.X * S.Y * S.Z; for (int32 O = 0; O < 3; ++O) { A[O] = FMath::Min(A[O], P.At[O]); B[O] = FMath::Max(B[O], P.At[O] + S[O]); } }
+			bool bPelny = true;
+			for (int32 X = A.X; X < B.X; ++X) for (const int32 Q : {A.Z, B.Z - 1}) bPelny &= Z.Contains(Vox(FIntVector(X, 0, Q)));
+			for (int32 Q = A.Z; Q < B.Z; ++Q) for (const int32 X : {A.X, B.X - 1}) bPelny &= Z.Contains(Vox(FIntVector(X, 0, Q)));
+			const FString N = FString::Printf(TEXT("%s obrys %d %d"), Info(K).Id, Do.X, Do.Z);
+			if (Info(K).Size.X == 2 || R.Parts.Num() > 1) TestTrue(N + TEXT(": zamknięty"), bPelny);
+			TestEqual(N + TEXT(": bez nakładania"), Z.Num(), Pole);
+			if (R.Corner != EPiece::Count) TestEqual(N + TEXT(": cztery narożniki"), L.FilterByPredicate([&](const FPlacedPiece& P) { return P.Kind == R.Corner; }).Num(), 4);
+		}
+	}
+	TestTrue(TEXT("dużo klocków da się ciągnąć"), Ciagnionych >= 70);
+	{
+		// blanki ciągnięte po wierzchu muru, dwie warstwy i mur schodzący o pół metra
+		TArray<FPlacedPiece> Mur = Drag(Nominal(EPiece::S_wall_2m), FIntVector::ZeroValue, FIntVector(15, 0, 0), EShape::Line, Nic, {}, View);
+		for (FPlacedPiece& P : Mur) if (P.At.X >= 8) P.At.Y -= 1;
+		AddLayers(Mur, 2, {});
+		FPlacedPiece Start = Nominal(EPiece::S_battlement_1m);
+		Start.At = FIntVector(0, 4, 0); Start.Rot = Mur[0].Rot;
+		const TArray<FPlacedPiece> L = Drag(Start, Start.At, FIntVector(25, 4, 0), EShape::Line, Mur, Occupied(Mur), View);
+		int32 Dl = 0; bool bStoi = true;
+		const TSet<int64> Z = Occupied(Mur);
+		for (const FPlacedPiece& P : L) { Dl += SizeOf(P).X; bStoi &= Z.Contains(Vox(P.At - FIntVector(0, 1, 0))); }
+		TestEqual(TEXT("blanki na całym murze i ani metra dalej"), Dl, 16);
+		TestTrue(TEXT("blanki stoją na murze"), bStoi);
+	}
 
 	// rzędy: każda długość, każda wysokość, w obie strony
 	for (const EPiece K : {EPiece::Fundament, EPiece::Sciana, EPiece::Belka})

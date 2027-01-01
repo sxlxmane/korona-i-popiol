@@ -40,6 +40,7 @@ public:
 	void WyjdzZGry();
 	bool ZapiszKrolestwo();
 	bool WMenu() const { return Menu.IsValid(); }
+	bool WMenuGlownym() const { return Menu.IsValid() && !bMenuWGrze; }
 
 	// --- gra we dwoje: gość prosi, gospodarz robi ---
 	UFUNCTION(Server, Reliable) void ServerBuduj(const FKoronaRozkazBudowy& R);

@@ -58,11 +58,19 @@ public:
 	void UstawWysokosc(int32 H);
 	void NastepnaWysokosc();
 	bool MaWysokosc() const;
+	/** Mur miejski: wysokość to liczba metrowych warstw. */
+	bool Warstwy() const;
 	/** Spadek dachu: 0 niski, 1 zwykły, 2 stromy. */
 	int32 Spadek() const { return JakiSpadek; }
 	void UstawSpadek(int32 S);
 	void NastepnySpadek() { UstawSpadek((JakiSpadek + 1) % 3); }
 	bool MaSpadek() const;
+	/** Oczko wspólnej siatki w połówkach metra: 1, 2 albo 4. Zapamiętane między uruchomieniami. */
+	int32 Siatka() const;
+	void UstawSiatke(int32 G);
+	void NastepnaSiatka() { UstawSiatke(Siatka() >= 4 ? 1 : Siatka() * 2); }
+	/** Czy materiał coś zmienia przy wybranym klocku. */
+	bool MaMaterial() const;
 	/** Lewy przycisk w dół i w górę: klik stawia jeden element, przytrzymanie ciągnie rząd, obrys albo prostokąt. */
 	void Nacisnij();
 	bool Pusc();
@@ -137,6 +145,8 @@ private:
 	void Pokaz(const FVector& Gdzie, bool bDobrze, const FString& Czemu);
 	AKoronaBudynek* NowyDuch(TFunctionRef<void(AKoronaBudynek&)> Zloz) const;
 	void ZdejmijDucha();
+	Korona::FGrid Oczka() const;
+	void RysujSiatke();
 	void WytnijTrawe(const TArray<FBox>& Pudla) const;
 	FString Przeszkoda(const FBox& Pudlo, const AKoronaBudynek* Pomin) const;
 	bool Zatwierdz();
@@ -153,6 +163,9 @@ private:
 	TMap<FString, TSharedPtr<FSlateBrush>> Ikony;
 	TWeakObjectPtr<AKoronaBudynek> Cel;
 	int32 CelNr = INDEX_NONE;
+	UPROPERTY(Transient) TObjectPtr<AActor> AktorLinii;
+	UPROPERTY(Transient) TObjectPtr<class ULineBatchComponent> Linie;
+	FString KluczLinii;
 	FString KluczDucha, JakiPowod, JakieWymiary, JakieSzukane;
 	TArray<FRuch> Historia;
 	TArray<Korona::FPlacedPiece> Dobre;

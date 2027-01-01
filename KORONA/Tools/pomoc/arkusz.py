@@ -1,6 +1,6 @@
+# arkusz zdjęć 2x2: python Tools/pomoc/arkusz.py wynik.jpg zdj1 zdj2 ... (bez .png, z Saved/Proba)
 import sys
 from PIL import Image
-P='G:/KORONAIPOPIOLUE5/KORONA/Saved/Proba/'; S='G:/KORONAIPOPIOLUE5/KORONA/Saved/Proba/'
-n=sys.argv[2:]; w,c=800,2; h=450; o=Image.new('RGB',(w*c,h*((len(n)+c-1)//c)))
-for i,x in enumerate(n): o.paste(Image.open(P+x+'.png').convert('RGB').resize((w,h),Image.LANCZOS),(i%c*w,i//c*h))
-o.save(S+sys.argv[1],quality=90)
+o=Image.new('RGB',(1920,1080))
+for i,x in enumerate(sys.argv[2:6]): o.paste(Image.open(f'Saved/Proba/{x}.png').convert('RGB').resize((960,540),3),((i%2)*960,i//2*540))
+o.save('Saved/Proba/'+sys.argv[1],quality=88)

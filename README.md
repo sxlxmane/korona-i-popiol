@@ -37,7 +37,8 @@ Obaj muszą mieć tę samą wersję gry. Jeśli Windows zapyta o zaporę, zezwó
 | Klawisz | Co robi |
 | --- | --- |
 | WASD, Shift, Spacja | chód, bieg, skok |
-| B | budowanie |
+| B | budowanie; przytrzymaj przycisk myszy i ciągnij, żeby postawić rząd |
+| X | rozmiar siatki podczas budowania: 0,5, 1 albo 2 m |
 | E | drzwi, maszyny, ścinanie drzew |
 | M | mapa królestwa |
 | P | pogoda i pora dnia |
@@ -49,5 +50,9 @@ Obaj muszą mieć tę samą wersję gry. Jeśli Windows zapyta o zaporę, zezwó
 Kod gry (`KORONA/Source`), dane świata (`KORONA/Data`), skrypty, które robią teren, rzeki, drogi i lasy (`KORONA/Tools`), oraz obrazy interfejsu. Nie ma tu modeli i tekstur z pakietów Fab i Megaplants: wolno ich używać w grze, ale nie rozdawać osobno. Dlatego samego projektu nie da się z tego otworzyć w całości; do grania służy wydanie.
 
 *Code, world data and tools. Third-party art packs are inside the released game only, not here.*
+
+## Muzyka / Music
+
+'The Great Sea' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 
 Lista zmian: [CHANGELOG.md](CHANGELOG.md)

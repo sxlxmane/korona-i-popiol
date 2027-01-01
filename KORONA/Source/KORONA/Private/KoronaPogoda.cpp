@@ -1,4 +1,5 @@
 #include "KoronaPogoda.h"
+#include "KoronaUstawienia.h"
 #include "Net/UnrealNetwork.h"
 
 #include "KoronaBudynek.h"
@@ -197,7 +198,6 @@ void AKoronaPogoda::BeginPlay()
 		A->Play(FMath::FRandRange(0.f, 5.f));
 	}
 	Stan = Cel;
-	if (GConfig) GConfig->GetFloat(TEXT("Korona"), TEXT("Glosnosc"), Glosnosc, GGameUserSettingsIni);
 }
 
 void AKoronaPogoda::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -224,12 +224,6 @@ void AKoronaPogoda::PrzyszlaPogoda()
 	Blisko(Wilgoc, W[11]); Blisko(Mokro, W[12]); Blisko(Kaluze, W[13]); Blisko(Snieg, W[14]);
 	if (bPierwsza) { Stan = Cel; FazaWiatru = W[15]; }
 	bPierwsza = false;
-}
-
-void AKoronaPogoda::UstawGlosnosc(float V)
-{
-	Glosnosc = FMath::Clamp(V, 0.f, 1.f);
-	if (GConfig) GConfig->SetFloat(TEXT("Korona"), TEXT("Glosnosc"), Glosnosc, GGameUserSettingsIni);
 }
 
 void AKoronaPogoda::Wybierz(int32 Nr, bool bOdRazu)
@@ -497,7 +491,7 @@ void AKoronaPogoda::Burza(float Delta)
 	for (int32 i = Kolejka.Num() - 1; i >= 0; --i)
 	{
 		if ((Kolejka[i].Za -= Delta) > 0.f) continue;
-		UGameplayStatics::PlaySound2D(this, Grzmoty[Kolejka[i].Glos > 0.7f ? 0 : FMath::RandRange(0, 1)], Kolejka[i].Glos * Glosnosc * 1.6f, Kolejka[i].Ton * FMath::FRandRange(0.9f, 1.05f));
+		UGameplayStatics::PlaySound2D(this, Grzmoty[Kolejka[i].Glos > 0.7f ? 0 : FMath::RandRange(0, 1)], Kolejka[i].Glos * FKoronaUstawienia::Glos(EKoronaGlos::Burza) * 1.6f, Kolejka[i].Ton * FMath::FRandRange(0.9f, 1.05f));
 		Kolejka.RemoveAtSwap(i);
 	}
 }
@@ -508,12 +502,13 @@ void AKoronaPogoda::Dzwieki(float Delta)
 	const float P = Poryw(Kam ? Kam->GetCameraLocation() : FVector::ZeroVector), W = Stan.Wiatr, D = Stan.Deszcz;
 	const float Sucho = FMath::Clamp(1.f - D * 3.f, 0.f, 1.f) * (1.f - 0.7f * W);
 	const float Dz = FMath::SmoothStep(-2.f, 6.f, WysokoscSlonca), Swit = FMath::Exp(-FMath::Square((Godzina - 5.5f) / 1.2f));
-	auto Glos = [&](const TCHAR* N, float V) { if (auto* A = Glosy.Find(N)) (*A)->SetVolumeMultiplier(FMath::Max(V * Glosnosc, 0.0001f)); };
+	const float Przyroda = FKoronaUstawienia::Glos(EKoronaGlos::Przyroda), Ulewa = FKoronaUstawienia::Glos(EKoronaGlos::Burza);
+	auto Glos = [&](const TCHAR* N, float V, bool bBurza = false) { if (auto* A = Glosy.Find(N)) (*A)->SetVolumeMultiplier(FMath::Max(V * (bBurza ? Ulewa : Przyroda), 0.0001f)); };
 	Glos(TEXT("wind_1"), (0.10f + 0.75f * W) * (0.45f + 0.55f * P));
 	Glos(TEXT("gale_1"), FMath::SmoothStep(0.5f, 1.f, W) * (0.5f + 0.5f * P) * 0.9f);
 	Glos(TEXT("trawa_szum"), FMath::Min(0.05f + 0.75f * W, 0.6f) * (0.25f + 0.75f * P * P) * (1.f - 0.6f * D));
-	Glos(TEXT("rainlight_1"), FMath::Min(D * 2.2f, 1.f) * (1.f - 0.6f * FMath::SmoothStep(0.5f, 1.f, D)) * 0.8f);
-	Glos(TEXT("rainheavy_1"), FMath::SmoothStep(0.35f, 1.f, D) * 0.9f);
+	Glos(TEXT("rainlight_1"), FMath::Min(D * 2.2f, 1.f) * (1.f - 0.6f * FMath::SmoothStep(0.5f, 1.f, D)) * 0.8f, true);
+	Glos(TEXT("rainheavy_1"), FMath::SmoothStep(0.35f, 1.f, D) * 0.9f, true);
 	Glos(TEXT("birds_1"), Sucho * Dz * 0.35f);
 	Glos(TEXT("dawnbirds_1"), Sucho * Swit * 0.45f);
 	Glos(TEXT("crickets_1"), Sucho * (1.f - Dz) * 0.3f);

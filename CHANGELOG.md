@@ -1,6 +1,6 @@
 # Korona i popiół: what changed
 
-What changed on 1 January 2027. Version 0.1.1, the first one you can hand to a friend.
+What changed on 1 January 2027. Version 0.1.2.
 
 ![The new main menu. The king looks over his valley at sunset.](obrazy/menu.jpg)
 
@@ -11,6 +11,28 @@ What changed on 1 January 2027. Version 0.1.1, the first one you can hand to a f
 1. Download [the installer](https://github.com/sxlxmane/korona-i-popiol/releases/latest/download/KoronaIPopiol-Instalator.exe), one small file, and run it. Windows warns about unsigned games: choose “More info”, then “Run anyway”.
 2. Pick a folder and click **Zainstaluj**. It shows speed, percentage and time left, and puts a shortcut on the desktop.
 3. For two players: both join the same Radmin VPN or Hamachi network. One opens the kingdom, the other types in the address.
+
+## New in 0.1.2: menus, options and music
+
+![The new graphics options.](obrazy/opcje.jpg)
+
+*The new graphics options.*
+
+- **Every screen is redesigned:** flat dark panels, clear lettering and new icons.
+- **Options have four tabs:** display, graphics, sound and controls. Each graphics group has its own level, and one button restores the recommended ones.
+- **Six separate volumes:** overall, music, nature, storms, footsteps and work.
+- **Menu music:** The Great Sea by Scott Buckley.
+- **Fixed:** pink, overlapping text in the build menu.
+
+## New in 0.1.2: building
+
+![The new build bar with the grid.](obrazy/budowa.jpg)
+
+*The new build bar with the grid.*
+
+- **Drag castle walls, palisades, framed walls and most other pieces** in a row or a ring. Corners are placed for you.
+- **One grid for every piece.** Press X for 0.5, 1 or 2 metres; faint lines show it on the ground.
+- **Fixed:** lamps and the forge no longer glow through walls.
 
 ## Two kings, one kingdom
 
@@ -41,10 +63,8 @@ What changed on 1 January 2027. Version 0.1.1, the first one you can hand to a f
 
 - **Main menu:** single player, co-op, options, moving scenes from your map.
 - **M opens the map:** lands, resources, roads, your buildings and both kings. Zoom with the wheel, drag to move.
-- **Options:** window, resolution, quality, frame limit, image scale, sound, controls.
 - **Updates inside the game:** speed, percentage and time left. It downloads only what changed.
 - **Saving works.** Your buildings stay after you quit.
-- Every window now uses the same wood, brass and lettering, including building and weather.
 
 ## Rivers and roads
 
@@ -84,6 +104,7 @@ What changed on 1 January 2027. Version 0.1.1, the first one you can hand to a f
 
 ## Not in yet
 
+- **Cinematic quality:** still slow. Very high is recommended until the next update.
 - **Castle hill:** the ground is unchanged, waiting for a yes.
 - **Sheep, cows, horses, oxen:** no free realistic ones found on Fab so far.
 - **Fighting and hunting:** wolves only threaten for now.

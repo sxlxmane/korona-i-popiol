@@ -9,8 +9,8 @@ class SWidget;
 class STextBlock;
 
 /**
- * Wspólny wygląd interfejsu: rzeźbione drewno, pergamin, mosiądz. Obrazy z Content/UI/Obrazy (robi je Tools/pomoc/ui_grafika.py)
- * i czcionki z Content/UI/Fonty są czytane wprost z dysku.
+ * Wspólny wygląd interfejsu: ciemne szkło, cienkie linie, złoto tylko tam, gdzie coś jest wybrane. Szeryfowy krój mają same tytuły.
+ * Płaskie znaki ikona_*.png robi Tools/pomoc/ui_grafika.py; obrazy i czcionki są czytane wprost z dysku.
  */
 namespace KoronaUI
 {
@@ -18,17 +18,19 @@ namespace KoronaUI
 
 	/** Obraz o rozmiarze pliku albo podanym. */
 	const FSlateBrush* Obraz(const FString& Nazwa, FVector2D Rozmiar = FVector2D::ZeroVector);
-	/** Ramka rozciągana: Brzeg to szerokość niezmiennego pasa w pikselach pliku. */
-	const FSlateBrush* Ramka(const FString& Nazwa, float Brzeg);
+	/** Gładki prostokąt o zaokrąglonych rogach, rysowany bez tekstury, więc ostry w każdej rozdzielczości. */
+	const FSlateBrush* Plytka(const FLinearColor& Kolor, float Rog, const FLinearColor& Obwodka = FLinearColor::Transparent, float Grubosc = 0.f);
+	enum class ERamka : uint8 { Panel, Karta, Pole, PoleNad, PoleWybrane, Klawisz, Tor, Guzik, GuzikNad, GuzikWcisniety, GuzikMartwy, Glowny, GlownyNad };
+	const FSlateBrush* Ramka(ERamka N);
 	/** Obraz spoza Content/UI/Obrazy (pełna ścieżka). */
 	const FSlateBrush* ObrazZPliku(const FString& Sciezka);
 
 	FSlateFontInfo Tytul(int32 R, bool bMocny = true);      // AlegreyaSC
-	FSlateFontInfo Tekst(int32 R, bool bGrube = false);     // Crimson Text
+	FSlateFontInfo Tekst(int32 R, bool bGrube = false);     // Roboto
 
 	TSharedRef<STextBlock> Napis(const FString& T, const FSlateFontInfo& F, const FLinearColor& K, bool bCien = true);
-	/** Drewniany przycisk z mosiężną ramką. */
-	TSharedRef<SWidget> Guzik(const FString& Napis, TFunction<void()> Akcja, TFunction<bool()> Wybrany = nullptr, int32 Rozmiar = 17, float Szerokosc = 0.f, TFunction<bool()> Czynny = nullptr);
+	/** Płaski przycisk; główny jest złoty i powinien być najwyżej jeden w oknie. */
+	TSharedRef<SWidget> Guzik(const FString& Napis, TFunction<void()> Akcja, TFunction<bool()> Wybrany = nullptr, int32 Rozmiar = 17, float Szerokosc = 0.f, TFunction<bool()> Czynny = nullptr, bool bGlowny = false);
 	/** Niewidzialny styl przycisku: wygląd daje to, co w środku. */
 	const FButtonStyle* Goly();
 }

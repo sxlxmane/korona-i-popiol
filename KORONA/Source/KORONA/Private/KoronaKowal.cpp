@@ -182,7 +182,7 @@ AKoronaKowal::AKoronaKowal()
 	Blysk->SetupAttachment(GetRootComponent());
 	Blysk->SetUsingAbsoluteLocation(true);
 	Blysk->SetIntensityUnits(ELightUnits::Candelas);
-	Blysk->SetIntensity(0.f); Blysk->SetLightColor(FLinearColor(1.f, 0.55f, 0.2f)); Blysk->SetAttenuationRadius(300.f); Blysk->SetCastShadows(false);
+	Blysk->SetIntensity(0.f); Blysk->SetLightColor(FLinearColor(1.f, 0.55f, 0.2f)); Blysk->SetAttenuationRadius(300.f); Blysk->SetCastShadows(false); Blysk->SetVolumetricScatteringIntensity(0.f);
 }
 
 void AKoronaKowal::Miejsca(AKoronaBudynek* B)

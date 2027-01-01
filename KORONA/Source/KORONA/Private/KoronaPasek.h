@@ -3,12 +3,12 @@
 #include "Widgets/SCompoundWidget.h"
 
 class SHorizontalBox;
-class SSearchBox;
+class SEditableText;
 class SVerticalBox;
 class SWrapBox;
 class UKoronaBudowa;
 
-/** Pasek budowania na dole ekranu: tryby, kategorie z ikonami, wyszukiwanie, ostatnie elementy, karta wyboru i skróty aktywnego trybu. */
+/** Pasek budowania na dole ekranu: tryby, kategorie, wyszukiwanie, ostatnie elementy, karta wyboru, siatka i skróty aktywnego trybu. */
 class SKoronaPasekBudowy : public SCompoundWidget
 {
 public:
@@ -16,7 +16,6 @@ public:
 		SLATE_ARGUMENT(TWeakObjectPtr<UKoronaBudowa>, Budowa)
 	SLATE_END_ARGS()
 	void Construct(const FArguments& A);
-	virtual void Tick(const FGeometry& G, const double Czas, const float Delta) override;
 	/** Litery wpisywane w wyszukiwarkę nie mogą sterować grą. */
 	virtual FReply OnKeyDown(const FGeometry& G, const FKeyEvent& K) override;
 	virtual FReply OnKeyUp(const FGeometry& G, const FKeyEvent& K) override;
@@ -25,18 +24,18 @@ public:
 	bool Pisze() const;
 
 private:
-	TSharedRef<SWidget> Zakladka(const TCHAR* Klawisz, const TCHAR* Napis, int32 Dzial);
-	TSharedRef<SWidget> Kategoria(int32 K, const TCHAR* Napis, int32 Klocek);
+	TSharedRef<SWidget> Kategoria(int32 K, const TCHAR* Napis);
 	TSharedRef<SWidget> Kafel(int32 Nr);
 	TSharedRef<SWidget> Karta();
 	void Odswiez();
+	void Sprawdz(float);
 	FString Stan() const;
 
 	TWeakObjectPtr<UKoronaBudowa> B;
-	TSharedPtr<SWidget> Tablica;
+	TSharedPtr<SWidget> Tablica, PasekOstatnich;
 	TSharedPtr<SWrapBox> Kafle;
 	TSharedPtr<class SScrollBox> Przewijanie;
 	TSharedPtr<SHorizontalBox> Ostatnie, Ksztalty, Skroty;
-	TSharedPtr<SSearchBox> Szukaj;
+	TSharedPtr<SEditableText> Szukaj;
 	FString JakiStan;
 };

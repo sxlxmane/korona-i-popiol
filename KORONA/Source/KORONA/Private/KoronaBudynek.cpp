@@ -353,7 +353,7 @@ void AKoronaBudynek::Przebuduj()
 				{
 					UPointLightComponent* L = Czesc<UPointLightComponent>(GetRootComponent(), FTransform(FVector(0, 22, 108)) * S.Transform);
 					L->SetIntensityUnits(ELightUnits::Candelas); L->SetIntensity(7.f); L->SetLightColor(FLinearColor(1.f, 0.38f, 0.10f));
-					L->SetAttenuationRadius(650.f); L->SetSourceRadius(18.f);
+					L->SetAttenuationRadius(650.f); L->SetSourceRadius(18.f); L->SetVolumetricScatteringIntensity(0.f);
 					Swiatla.Add(L);
 				}
 			}
@@ -387,7 +387,7 @@ void AKoronaBudynek::NowyPlomien(const Korona::FGear& G, const FTransform& T)
 	L->SetIntensityUnits(ELightUnits::Candelas); L->SetIntensity(G.Light);
 	L->SetLightColor(G.Light > 5.f ? FLinearColor(1.f, 0.46f, 0.17f) : FLinearColor(1.f, 0.54f, 0.24f));
 	L->SetAttenuationRadius(G.Radius); L->SetSourceRadius(G.Light > 5.f ? 14.f : 7.f);
-	L->SetVolumetricScatteringIntensity(1.6f);
+	L->SetVolumetricScatteringIntensity(0.f);      // mgła wokół lampy nie zna ścian i świeciła przez nie na wylot
 	L->MaxDrawDistance = 6500.f; L->MaxDistanceFadeRange = 1500.f;
 	Plomienie.Add(L);
 	Jasnosci.Add(G.Light);

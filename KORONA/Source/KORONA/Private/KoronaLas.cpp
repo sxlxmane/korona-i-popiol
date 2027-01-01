@@ -14,6 +14,7 @@
 #include "KoronaBudowa.h"
 #include "KoronaBudynek.h"
 #include "KoronaPogoda.h"
+#include "KoronaUstawienia.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Net/UnrealNetwork.h"
@@ -355,6 +356,5 @@ void AKoronaLas::Glos(const TCHAR* Nazwa, const FVector& Gdzie, float Ile) const
 	if (!D || !M) return;
 	// dźwięki gry są bez własnego zasięgu: cichną tu, do zera na 180 m
 	const float G = Ile * FMath::Square(1.f - FMath::Clamp(float(FVector::Dist(M->GetCameraLocation(), Gdzie)) / 18000.f, 0.f, 1.f));
-	const AKoronaPogoda* P = AKoronaPogoda::Znajdz(GetWorld());
-	if (G > 0.01f) UGameplayStatics::PlaySoundAtLocation(this, D, Gdzie, G * (P ? P->Glosnosc : 1.f), FMath::FRandRange(0.94f, 1.06f));
+	if (G > 0.01f) UGameplayStatics::PlaySoundAtLocation(this, D, Gdzie, G * FKoronaUstawienia::Glos(EKoronaGlos::Praca), FMath::FRandRange(0.94f, 1.06f));
 }

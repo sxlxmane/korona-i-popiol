@@ -18,6 +18,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "KoronaPogoda.h"
+#include "KoronaUstawienia.h"
 #include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -250,6 +251,7 @@ void AKoronaKrol::Tick(float Delta)
 	Dlugosc = FMath::FInterpTo(Dlugosc, Dystans, Delta, 8.f);
 	UstawWidok(Delta);
 	if (!IsLocallyControlled()) return;
+	Kamera->SetFieldOfView(FKoronaUstawienia::Daj().Pole);
 	ZawrocZGranicy(Delta);
 	if (GetActorLocation().Z < -8000.f && !PostawNaZiemi())      // spadł z krawędzi mapy: wraca pod chatę
 	{
@@ -379,5 +381,5 @@ void AKoronaKrol::DzwiekKroku(float Predkosc)
 	if (!IsLocallyControlled()) if (const APlayerCameraManager* M = UGameplayStatics::GetPlayerCameraManager(this, 0)) Daleko = FMath::Square(1.f - FMath::Clamp(float(FVector::Dist(M->GetCameraLocation(), GetActorLocation())) / 2200.f, 0.f, 1.f));
 	if (Daleko < 0.02f) return;
 	const float Glos = Daleko * FMath::GetMappedRangeValueClamped(FVector2f(80.f, 580.f), FVector2f(0.25f, 0.7f), Predkosc);
-	UGameplayStatics::PlaySoundAtLocation(this, L[OstatniKrok], GetActorLocation() - FVector(0, 0, Pol), Glos * (P ? P->Glosnosc : 1.f), FMath::FRandRange(0.92f, 1.08f));
+	UGameplayStatics::PlaySoundAtLocation(this, L[OstatniKrok], GetActorLocation() - FVector(0, 0, Pol), Glos * FKoronaUstawienia::Glos(EKoronaGlos::Kroki), FMath::FRandRange(0.92f, 1.08f));
 }

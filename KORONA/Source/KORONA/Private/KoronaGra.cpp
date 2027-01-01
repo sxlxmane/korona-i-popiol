@@ -27,6 +27,7 @@
 #include "KoronaDrogowskazy.h"
 #include "KoronaPanel.h"
 #include "KoronaPogoda.h"
+#include "KoronaUstawienia.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -115,6 +116,7 @@ void AKoronaSterowanie::SetupInputComponent()
 	Guzik(TEXT("Przerwij"), EKeys::RightMouseButton, Budujac([this] { Budowa->Anuluj(); }));
 	Guzik(TEXT("Ksztalt"), EKeys::F, Budujac([this] { Budowa->NastepnyKsztalt(); }));
 	Guzik(TEXT("Wysokosc"), EKeys::H, Budujac([this] { Budowa->NastepnaWysokosc(); }));
+	Guzik(TEXT("Siatka"), EKeys::X, Budujac([this] { Budowa->NastepnaSiatka(); }));
 	Guzik(TEXT("Spadek"), EKeys::G, Budujac([this] { if (Budowa->MaSpadek()) Budowa->NastepnySpadek(); }));
 	Guzik(TEXT("Widok"), EKeys::V, Budujac([this] { PrzelaczKamere(); }));
 	Guzik(TEXT("PoziomGora"), EKeys::PageUp, [this] { if (bZGory) Budowa->ZmienPoziom(1); });
@@ -409,10 +411,8 @@ void AKoronaSterowanie::Przenies(const AActor* Cel)
 
 void AKoronaSterowanie::Glosnosc(float Zmiana)
 {
-	AKoronaPogoda* P = AKoronaPogoda::Znajdz(GetWorld());
-	if (!P) return;
-	P->UstawGlosnosc(FMath::RoundToFloat((P->Glosnosc + Zmiana) * 10.f) / 10.f);
-	Powiedz(FString::Printf(TEXT("Głośność %d%%"), FMath::RoundToInt(P->Glosnosc * 100.f)), 3.5f);
+	FKoronaUstawienia::UstawGlos(EKoronaGlos::Ogolna, FMath::RoundToFloat((FKoronaUstawienia::Glos(EKoronaGlos::Ogolna) + Zmiana) * 10.f) / 10.f);
+	Powiedz(FString::Printf(TEXT("Głośność %d%%"), FMath::RoundToInt(FKoronaUstawienia::Glos(EKoronaGlos::Ogolna) * 100.f)), 3.5f);
 }
 
 void AKoronaSterowanie::PlayerTick(float Delta)

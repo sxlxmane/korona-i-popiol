@@ -12,6 +12,7 @@
 //   zaloz | dolacz adres | krolowie ile | marsz sekundy | buduj x_m y_m | burz | uzyj | cofnij | stan nazwa   (gra we dwoje; po dołączeniu gość czyta plik z końcówką .gosc)
 //   granica x_m y_m   (król biegnie na zewnątrz; nie może wyjść poza świat)
 #include "KoronaSwiatProba.h"
+#include "KoronaUstawienia.h"
 #include "Siec/KoronaAktualizacja.h"
 #include "KoronaDach.h"
 #include "KoronaBuild.h"
@@ -20,8 +21,11 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/FileHelper.h"
 #include "GameFramework/HUD.h"
 #include "GrassInstancedStaticMeshComponent.h"
 #include "UObject/UObjectIterator.h"
@@ -45,6 +49,13 @@
 #include "RHIStats.h"
 #include "DynamicRHI.h"
 #include "UnrealClient.h"
+
+/** Wynik idzie do dziennika i do Saved/Proba/wyniki.txt, bo gra wydana nie pisze dziennika. */
+static void Wynik(const FString& T)
+{
+	UE_LOG(LogTemp, Display, TEXT("PROBA %s"), *T);
+	FFileHelper::SaveStringToFile(T + LINE_TERMINATOR, *(FPaths::ProjectSavedDir() / TEXT("Proba/wyniki.txt")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
+}
 
 bool UKoronaSwiatProba::ShouldCreateSubsystem(UObject* Outer) const
 {
@@ -140,7 +151,7 @@ void UKoronaSwiatProba::Tick(float Delta)
 		if (!bZrobione)
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Proba") / Zdjecie + TEXT(".png"), bInterfejs, false);
-			UE_LOG(LogTemp, Display, TEXT("PROBA %s: %.0f kl./s, karta %.1f ms"), *Zdjecie, Klatek / FMath::Max(Suma, 0.001f), Gpu / FMath::Max(Klatek, 1));
+			Wynik(FString::Printf(TEXT("%s: %.0f kl./s, karta %.1f ms"), *Zdjecie, Klatek / FMath::Max(Suma, 0.001f), Gpu / FMath::Max(Klatek, 1)));
 			bZrobione = true;
 			Czeka = Zegar + 0.35f;
 			return;
@@ -321,14 +332,20 @@ void UKoronaSwiatProba::Tick(float Delta)
 			St->OtworzMenu(!bGlowne);
 			if (Co == TEXT("graj")) St->Menu->Pokaz(SKoronaMenu::EStrona::Graj);
 			if (Co == TEXT("razem")) St->Menu->Pokaz(SKoronaMenu::EStrona::Razem);
-			if (Co == TEXT("opcje")) St->Menu->Pokaz(SKoronaMenu::EStrona::Opcje);
+			if (Co == TEXT("opcje")) { St->Menu->Pokaz(SKoronaMenu::EStrona::Opcje); if (L.Num() >= 5) St->Menu->PokazKarte(FCString::Atoi(*L[4])); if (L.Num() >= 6) St->Menu->Przewin(F(5)); }
 		}
 		else
 		{
 			if (APawn* K = S->GetPawn()) { K->SetActorHiddenInGame(false); K->EnableInput(S); S->SetViewTarget(K); }
 			if (Co == TEXT("mapa")) St->PrzelaczMape();
 			if (Co == TEXT("pogoda")) St->PrzelaczPanel();
-			if (Co == TEXT("budowa")) St->PrzelaczBudowe();
+			if (Co == TEXT("budowa"))
+			{
+				if (!St->Budowa->Wlaczona()) St->PrzelaczBudowe();
+				FRotator O = S->GetControlRotation(); O.Pitch = -32.f; S->SetControlRotation(O);      // celownik na ziemi, żeby było widać podgląd i siatkę
+				if (Korona::EPiece K; L.Num() >= 5 && Korona::FindPiece(L[4], K)) { St->Budowa->UstawKategorie(EKoronaKategoria::Mury); St->Budowa->Wybierz((int32)K); }
+				if (L.Num() >= 6) St->Budowa->UstawSiatke(FCString::Atoi(*L[5]));
+			}
 		}
 		S->SetPause(false);
 		Zdjecie = L[1]; bInterfejs = true; Czeka = FMath::Max(F(3), 1.f);
@@ -340,6 +357,50 @@ void UKoronaSwiatProba::Tick(float Delta)
 			if (L[1] == TEXT("zainstaluj")) A->Zainstaluj();
 			Czeka = L.Num() >= 3 ? F(2) : 1.f;
 		}
+	if (L.Num() >= 2 && L[0] == TEXT("konsola")) 
+	{
+		// gra wydana nie ma konsoli, więc zmienne ustawiamy wprost
+		IConsoleVariable* V = L.Num() >= 3 ? IConsoleManager::Get().FindConsoleVariable(*L[1]) : nullptr;
+		if (V) V->Set(*L[2], ECVF_SetByConsole);
+		else GEngine->Exec(GetWorld(), *Linie[Nr - 1].TrimStartAndEnd().RightChop(8));
+		Wynik(FString::Printf(TEXT("konsola %s = %s"), *L[1], V ? *V->GetString() : TEXT("polecenie")));
+		Czeka = 0.3f;
+	}
+	if (L.Num() >= 2 && L[0] == TEXT("muzyka"))
+	{
+		Czeka = FCString::Atof(*L[1]);
+		const UKoronaMuzyka* M = GetWorld()->GetGameInstance()->GetSubsystem<UKoronaMuzyka>();
+		Wynik(TEXT("muzyka: ") + (M ? M->Opis() : FString(TEXT("ZLE, brak"))));
+	}
+	if (L.Num() >= 1 && L[0] == TEXT("ustawienia"))
+	{
+		// "ustawienia zmien" wpisuje nietypowe wartości, samo "ustawienia" odczytuje je po ponownym uruchomieniu
+		FKoronaUstawienia& U = FKoronaUstawienia::Daj();
+		if (L.Num() >= 2) { U.Glosy[int32(EKoronaGlos::Muzyka)] = 0.37f; U.Siatka = 4; U.Pole = 83.f; U.Interfejs = 1.1f; U.Jasnosc = 2.45f; U.bKlatki = true; U.Zmienione(); U.Zapisz(); }
+		Wynik(FString::Printf(TEXT("ustawienia: muzyka %.2f siatka %d pole %.0f interfejs %.2f jasnosc %.2f licznik %d"), U.Glosy[int32(EKoronaGlos::Muzyka)], U.Siatka, U.Pole, U.Interfejs, U.Jasnosc, U.bKlatki ? 1 : 0));
+		Czeka = 1.f;
+	}
+	if (L.Num() >= 7 && L[0] == TEXT("ciagnij") && St)
+	{
+		// to samo, co przytrzymanie i puszczenie myszy: klocek skąd dokąd kształt [wysokość] [ile metrów nad ziemią]
+		UKoronaBudowa* B = St->Budowa;
+		Korona::EPiece K;
+		if (!Korona::FindPiece(L[1], K)) { UE_LOG(LogTemp, Display, TEXT("PROBA ciagnij: ZLE, nie ma klocka %s"), *L[1]); }
+		else
+		{
+			if (!B->Wlaczona()) St->PrzelaczBudowe();
+			B->UstawDzial(EKoronaDzial::Klocki); B->Wybierz((int32)K); B->UstawKsztalt(L[6] == TEXT("obrys") ? Korona::EShape::Outline : Korona::EShape::Line);
+			if (L.IsValidIndex(7)) B->UstawWysokosc(FMath::RoundToInt(F(7) * 2.f));
+			auto Celuj = [&](double X, double Y) { double Z = 0; UKoronaBudowa::Ziemia(GetWorld(), X * 100, Y * 100, Z); Z += F(8) * 100; B->CelProby = TPair<FVector, FVector>(FVector(X * 100 + 10, Y * 100 + 60, Z + 900), FVector(X * 100, Y * 100, Z)); B->TickComponent(0.3f, LEVELTICK_All, nullptr); };
+			Celuj(F(2), F(3)); B->Nacisnij(); Celuj(F(4), F(5));
+			const int32 Ile = B->IleElementow(); const bool bMozna = B->Mozna(); const FString Powod = B->Powod();
+			const bool bOk = B->Pusc();
+			UE_LOG(LogTemp, Display, TEXT("PROBA ciagnij %s %s: %s, %d elementow, mozna %d %s"), *L[1], *L[6], bOk && Ile > 1 ? TEXT("OK") : TEXT("ZLE"), Ile, bMozna, *Powod);
+			B->CelProby.Reset();
+			St->PrzelaczBudowe();
+		}
+		Czeka = 0.5f;
+	}
 	if (L.Num() >= 2 && L[0] == TEXT("graj") && St) { St->ZacznijGre(L[1] == TEXT("wczytaj")); Czeka = 5.f; }
 	if (L.Num() && L[0] == TEXT("zapisz") && St) UE_LOG(LogTemp, Display, TEXT("PROBA zapis: %s"), St->ZapiszKrolestwo() ? TEXT("OK") : TEXT("ZLE"));
 	if (L.Num() && L[0] == TEXT("zaloz") && Siec) { const bool b = Siec->Zaloz(); UE_LOG(LogTemp, Display, TEXT("PROBA zaloz: %s, tryb %d"), b ? TEXT("OK") : *Siec->Komunikat, int32(GetWorld()->GetNetMode())); }
@@ -354,10 +415,12 @@ void UKoronaSwiatProba::Tick(float Delta)
 		for (int32 i = 0; i < 9; ++i) if (UKoronaBudowa::Ziemia(GetWorld(), F(1) * 100 + (i % 3) * 200, F(2) * 100 + (i / 3) * 200, H)) Z = FMath::Max(Z, H);
 		TArray<FPlacedPiece> K = Drag(Nominal(EPiece::Fundament, 1), FIntVector(0, 0, 0), FIntVector(9, 0, 8), EShape::Outline, TArray<FPlacedPiece>(), {}, FVector(0, 0, -1));
 		const TArray<FPlacedPiece> Przed = K;
-		K.Append(Drag(Nominal(EPiece::Sciana, 5), FIntVector(0, 1, 0), FIntVector(9, 1, 8), EShape::Outline, Przed, Occupied(Przed), FVector(0, 0, -1)));
+		FPlacedPiece Sciana = Nominal(EPiece::Sciana, 5); Sciana.At.Y = 1;
+		K.Append(Drag(Sciana, FIntVector(0, 1, 0), FIntVector(9, 1, 8), EShape::Outline, Przed, Occupied(Przed), FVector(0, 0, -1)));
 		FKoronaRozkazBudowy R;
 		R.Material = 1; R.Rog = FVector(F(1) * 100, F(2) * 100, Z - 20);
 		R.Klocki.Ustaw(K);
+		UE_LOG(LogTemp, Display, TEXT("PROBA buduj: %d fundamentow, razem %d"), Przed.Num(), K.Num());
 		St->ServerBuduj(R);
 		// drzwi jako otwór w stojącej ścianie, wysłane zaraz potem w następnym poleceniu „drzwi”
 		Czeka = 3.f;

@@ -122,6 +122,7 @@ namespace Korona
 		TMap<int64, uint8> Walls;    // fundamenty, ściany i otwory: bit 0 oś, wyżej rodzina (1 fundament, 2 ściana, 3 otwór)
 		TSet<int64> FenceBases;      // spód płotu: na zboczu żerdzie schodzą do niższego sąsiada
 		TArray<FPlacedPiece> Dachy;
+		TMap<int64, uint8> Panels;   // cienkie ściany z gotowych modeli -> oś
 		TSet<int64> Posts;           // jednostki siatki zajęte przez nowe słupy
 		KORONASIM_API void Add(TConstArrayView<FPlacedPiece> Pieces);
 	};

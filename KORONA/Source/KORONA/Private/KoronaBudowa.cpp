@@ -13,6 +13,8 @@
 #include "KoronaLas.h"
 #include "KoronaDach.h"
 #include "KoronaPasek.h"
+#include "KoronaUstawienia.h"
+#include "Components/LineBatchComponent.h"
 #include "Styling/SlateBrush.h"
 
 using namespace Korona;
@@ -203,6 +205,8 @@ void UKoronaBudowa::Przelacz()
 void UKoronaBudowa::EndPlay(const EEndPlayReason::Type P)
 {
 	if (bWlaczona) Przelacz();
+	if (AktorLinii) AktorLinii->Destroy();
+	AktorLinii = nullptr; Linie = nullptr;
 	Super::EndPlay(P);
 }
 
@@ -271,16 +275,62 @@ void UKoronaBudowa::NastepnyKsztalt()
 	UstawKsztalt(L[(L.Find(Ksztalt()) + 1) % L.Num()]);
 }
 
-bool UKoronaBudowa::MaWysokosc() const { return JakiDzial == EKoronaDzial::Klocki && (Wybrany() == (int32)EPiece::Sciana || Wybrany() == (int32)EPiece::Slup || IsStairs((EPiece)Wybrany())); }
+bool UKoronaBudowa::MaWysokosc() const { return JakiDzial == EKoronaDzial::Klocki && (Wybrany() == (int32)EPiece::Sciana || Wybrany() == (int32)EPiece::Slup || IsStairs((EPiece)Wybrany()) || Warstwy()); }
+bool UKoronaBudowa::Warstwy() const { return JakiDzial == EKoronaDzial::Klocki && Row((EPiece)Wybrany()).bLayers; }
 bool UKoronaBudowa::MaSpadek() const { return JakiDzial == EKoronaDzial::Klocki && Wybrany() == (int32)EPiece::Dach; }
-void UKoronaBudowa::UstawWysokosc(int32 H) { JakaWysokosc = H; if (!bCiagnie) KluczDucha.Reset(); else Poczatek.CutH = uint8(MaWysokosc() ? 6 - H : Poczatek.CutH); ++JakaWersja; }
+void UKoronaBudowa::UstawWysokosc(int32 H) { JakaWysokosc = H; if (!bCiagnie) KluczDucha.Reset(); else Poczatek.CutH = uint8(MaWysokosc() && !Warstwy() ? 6 - H : Poczatek.CutH); ++JakaWersja; }
+int32 UKoronaBudowa::Siatka() const { return FKoronaUstawienia::Daj().Siatka; }
+void UKoronaBudowa::UstawSiatke(int32 G) { FKoronaUstawienia& U = FKoronaUstawienia::Daj(); U.Siatka = G >= 4 ? 4 : G >= 2 ? 2 : 1; U.Zmienione(); ++JakaWersja; }
+FGrid UKoronaBudowa::Oczka() const { return { Siatka(), FIntPoint(FMath::RoundToInt(Rog.X / UNIT_CM), FMath::RoundToInt(Rog.Y / UNIT_CM)) }; }
+bool UKoronaBudowa::MaMaterial() const
+{
+	if (JakiDzial != EKoronaDzial::Klocki) return false;
+	const FOpis& O = Opisy[Wybrany()];
+	return FCString::Strcmp(O.Z[0], O.Z[1]) || FCString::Strcmp(O.Z[1], O.Z[2]);
+}
+
+/** Linie siatki na ziemi wokół podglądu, widoczne przez trawę; gasną ku brzegom. */
+void UKoronaBudowa::RysujSiatke()
+{
+	const bool bWidac = bWlaczona && Duch && JakiDzial == EKoronaDzial::Klocki;
+	const FVector P = bWidac ? Miejsce(Rog, bCiagnie ? PoczatekPole : Poczatek.At) : FVector::ZeroVector;
+	const FString K = bWidac ? FString::Printf(TEXT("%s %d"), *P.ToString(), Siatka()) : FString();
+	if (K == KluczLinii) return;
+	KluczLinii = K;
+	if (Linie) Linie->Flush();
+	if (!bWidac) return;
+	if (!Linie) 
+	{
+		// kontroler gracza jest ukryty, a z nim wszystko, co do niego należy, więc linie mają własnego aktora
+		FActorSpawnParameters S; S.ObjectFlags |= RF_Transient;
+		AktorLinii = GetWorld()->SpawnActor<AActor>(S);
+		AktorLinii->SetReplicates(false);
+		Linie = NewObject<ULineBatchComponent>(AktorLinii, NAME_None, RF_Transient);
+		AktorLinii->SetRootComponent(Linie);
+		Linie->RegisterComponent();
+	}
+	const double Oczko = Siatka() * UNIT_CM, Zasieg = FMath::Max(400.0, Oczko * 4), Krok = 50.0, Cx = FMath::RoundToDouble(P.X / Oczko) * Oczko, Cy = FMath::RoundToDouble(P.Y / Oczko) * Oczko;
+	auto Wys = [this, &P](double X, double Y) { double Z = P.Z; ZiemiaWPolu(FVector(X, Y, 0), Z); return (bNaZiemi ? Z : FMath::Max(Z, P.Z)) + 4.0; };
+	TArray<FBatchedLine> L;
+	const int32 N = FMath::RoundToInt(Zasieg / Oczko);
+	for (const bool bX : { true, false })
+		for (int32 i = -N; i <= N; ++i)
+			for (double T = -Zasieg; T < Zasieg; T += Krok)
+			{
+				const FVector2D A = bX ? FVector2D(Cx + T, Cy + i * Oczko) : FVector2D(Cx + i * Oczko, Cy + T), B = A + (bX ? FVector2D(Krok, 0) : FVector2D(0, Krok));
+				const float Moc = 1.f - float(FVector2D::Distance((A + B) * 0.5, FVector2D(Cx, Cy)) / Zasieg);
+				if (Moc > 0.03f) L.Emplace(FVector(A, Wys(A.X, A.Y)), FVector(B, Wys(B.X, B.Y)), FLinearColor(1.f, 0.82f, 0.45f, 0.75f * Moc), 1e6f, 2.f, SDPG_Foreground);
+			}
+	Linie->DrawLines(L);
+}
+
 void UKoronaBudowa::UstawSpadek(int32 S) { JakiSpadek = S; KluczDucha.Reset(); ++JakaWersja; }
 void UKoronaBudowa::NastepnaWysokosc()
 {
 	if (!MaWysokosc()) return;
 	int32 i = 0;
 	while (i < 3 && HEIGHTS[i] != JakaWysokosc) ++i;
-	UstawWysokosc(HEIGHTS[(i + 1) % 4]);
+	UstawWysokosc(HEIGHTS[Warstwy() && i == 3 ? 1 : (i + 1) % 4]);      // mur ma co najmniej metr
 }
 
 // ---------------------------------------------------------------- celownik i przeszkody
@@ -438,12 +488,14 @@ void UKoronaBudowa::PodgladKlocka(const FHitResult& H)
 	A.Normal = NaSiatke(H.ImpactNormal);
 	A.View = Patrzy();
 	A.Hit = Nr;
-	const FSnap S = Snap(Rodzaj, A, Cel.IsValid() ? Cel->Klocki : Pusto, Cel.IsValid() ? Cel->Zajete() : Nic, Obroty, JakaWysokosc);
+	const FSnap S = Snap(Rodzaj, A, Cel.IsValid() ? Cel->Klocki : Pusto, Cel.IsValid() ? Cel->Zajete() : Nic, Obroty, JakaWysokosc, Oczka());
 	Poczatek = S.Piece;
 	bOtwor = S.bOpening;
 	const FIntVector R = SizeOf(Poczatek);
 	auto Pole = [](double V, int32 Od, int32 Dl) { return FMath::Clamp(FMath::FloorToInt(V), Od, Od + Dl - 1); };
-	PoczatekPole = FIntVector(Pole(A.Point.X, Poczatek.At.X, R.X), Poczatek.At.Y, Pole(A.Point.Z, Poczatek.At.Z, R.Z));
+	const FGrid O = Oczka();
+	auto Linia = [&O](double V, bool bX) { const int32 P = bX ? O.Origin.X : O.Origin.Y; return FMath::FloorToInt((V + P) / O.Step) * O.Step - P; };      // przeciąganie zaczyna się na linii siatki
+	PoczatekPole = FIntVector(Pole(Linia(A.Point.X, true), Poczatek.At.X, R.X), Poczatek.At.Y, Pole(Linia(A.Point.Z, false), Poczatek.At.Z, R.Z));
 	PoczatekZ = Rog.Z;
 
 	FString Zajete = S.Why ? S.Why : TEXT("Miejsce zajęte");
@@ -454,7 +506,9 @@ void UKoronaBudowa::PodgladKlocka(const FHitResult& H)
 		bWolne = Carve(Proba, Poczatek);
 		Zajete = TEXT("Za mało ściany na ten otwór");
 	}
-	PokazGrupe({ Poczatek }, bWolne, Zajete);
+	TArray<FPlacedPiece> G = { Poczatek };
+	if (bWolne && Warstwy()) AddLayers(G, FMath::Max(1, JakaWysokosc / 2), Cel.IsValid() ? Cel->Zajete() : Nic);
+	PokazGrupe(MoveTemp(G), bWolne, Zajete);
 }
 
 void UKoronaBudowa::PodgladCiagniecia()
@@ -465,13 +519,15 @@ void UKoronaBudowa::PodgladCiagniecia()
 	if (Promien(Skad, Dokad) && FMath::Abs(Dokad.Z) > 0.01 && (Z - Skad.Z) / Dokad.Z > 0.0)
 	{
 		const FVector L = (Skad + Dokad * ((Z - Skad.Z) / Dokad.Z) - Rog) / UNIT_CM;
-		Do.X = FMath::Clamp(FMath::FloorToInt(L.X), PoczatekPole.X - NajdluzejPol, PoczatekPole.X + NajdluzejPol);
-		Do.Z = FMath::Clamp(FMath::FloorToInt(L.Y), PoczatekPole.Z - NajdluzejPol, PoczatekPole.Z + NajdluzejPol);
+		const int32 Naj = Row(Poczatek.Kind).bWall ? NajdluzejPol * 2 : NajdluzejPol;      // mury obronne są dłuższe niż domy
+		Do.X = FMath::Clamp(Oczka().End(L.X, PoczatekPole.X, true), PoczatekPole.X - Naj, PoczatekPole.X + Naj);
+		Do.Z = FMath::Clamp(Oczka().End(L.Y, PoczatekPole.Z, false), PoczatekPole.Z - Naj, PoczatekPole.Z + Naj);
 	}
 	else if (Dobre.Num()) return;      // promień mija poziom budowy: zostaje ostatni podgląd
 	static const TArray<FPlacedPiece> Pusto;
 	static const TSet<int64> Nic;
 	TArray<FPlacedPiece> G = Drag(Poczatek, PoczatekPole, Do, Ksztalt(), Cel.IsValid() ? Cel->Klocki : Pusto, Cel.IsValid() ? Cel->Zajete() : Nic, Patrzy(), JakiSpadek);
+	if (Warstwy()) AddLayers(G, FMath::Max(1, JakaWysokosc / 2), Cel.IsValid() ? Cel->Zajete() : Nic);
 	if (G.Num() > NajwiecejKlockow) { G.SetNum(NajwiecejKlockow); }
 	const bool bDach = Poczatek.Kind == EPiece::Dach;
 	FString Konflikt;
@@ -486,7 +542,8 @@ void UKoronaBudowa::PodgladCiagniecia()
 void UKoronaBudowa::DopasujDoZiemi(TArray<FPlacedPiece>& Grupa, TSet<int32>& Zle_, FString& Czemu)
 {
 	const EPiece Rodzaj = Poczatek.Kind;
-	if (!bNaZiemi || (Rodzaj != EPiece::Stone && Rodzaj != EPiece::Fundament && Rodzaj != EPiece::Fence)) return;
+	const bool bRzad = bCiagnie && Row(Rodzaj).Parts.Num() > 0;
+	if (!bNaZiemi || (Rodzaj != EPiece::Stone && Rodzaj != EPiece::Fundament && Rodzaj != EPiece::Fence && !bRzad)) return;
 	auto Spod = [&](const FPlacedPiece& P, double& Min, double& Max)
 	{
 		const FBox B = Bryla(Rog, P);
@@ -506,6 +563,27 @@ void UKoronaBudowa::DopasujDoZiemi(TArray<FPlacedPiece>& Grupa, TSet<int32>& Zle
 	if (Rodzaj == EPiece::Fence)
 	{
 		for (FPlacedPiece& P : Grupa) if (Spod(P, Min, Max)) P.At.Y = FMath::RoundToInt(((Min + Max) / 2 - Rog.Z) / UNIT_CM);      // płot idzie za terenem
+		return;
+	}
+	if (bRzad)
+	{
+		// mur i palisada wchodzą w ziemię, żeby pod spodem nie było szpar; reszta staje na średniej wysokości
+		const bool bMur = Row(Rodzaj).bWall;
+		const FString Id = Info(Rodzaj).Id;
+		if (bMur && (Id.StartsWith(TEXT("szkielet")) || Id.StartsWith(TEXT("dzialowa")) || Id.StartsWith(TEXT("podmurowka")) || Id.StartsWith(TEXT("luk"))))
+		{
+			// ściana domu ma równy wierzch, więc cała staje na najniższym poziomie
+			double Dno = 1e9;
+			for (const FPlacedPiece& P : Grupa) if (Spod(P, Min, Max)) Dno = FMath::Min(Dno, Min);
+			if (Dno < 1e8) for (FPlacedPiece& P : Grupa) P.At.Y += FMath::FloorToInt((Dno - Rog.Z) / UNIT_CM + 0.1) - Poczatek.At.Y;
+			return;
+		}
+		for (FPlacedPiece& P : Grupa)
+			if (Spod(P, Min, Max))
+			{
+				const double Z = ((bMur ? Min : (Min + Max) / 2) - Rog.Z) / UNIT_CM;
+				P.At.Y += (bMur ? FMath::FloorToInt(Z + 0.1) : FMath::RoundToInt(Z)) - Poczatek.At.Y;
+			}
 		return;
 	}
 	// nowy fundament: wspólny poziom tuż nad najwyższym punktem ziemi
@@ -621,7 +699,8 @@ void UKoronaBudowa::PodgladRozbiorki(const FHitResult& H)
 void UKoronaBudowa::TickComponent(float Delta, ELevelTick T, FActorComponentTickFunction* F)
 {
 	Super::TickComponent(Delta, T, F);
-	if (!bWlaczona) return;
+	if (!bWlaczona) { RysujSiatke(); return; }
+	ON_SCOPE_EXIT { RysujSiatke(); };
 	if (bCiagnie)
 	{
 		if (Cel.IsStale()) { Anuluj(); return; }      // budowla zniknęła w trakcie

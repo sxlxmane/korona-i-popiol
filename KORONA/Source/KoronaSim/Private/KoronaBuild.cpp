@@ -186,8 +186,144 @@ namespace Korona
 		case EPiece::Plank: return {EShape::Fill, EShape::Line};
 		case EPiece::Roof: return {EShape::Line, EShape::Fill, EShape::Outline};
 		case EPiece::Ridge: return {EShape::Line};
-		default: return {EShape::Single};
+		default: break;
 		}
+		const FRowInfo R = Row(Kind);
+		if (!R.Parts.Num()) return {EShape::Single};
+		return R.bRing ? TArray<EShape>{EShape::Line, EShape::Outline} : TArray<EShape>{EShape::Line};
+	}
+
+	FRowInfo Row(EPiece K)
+	{
+#define S(Id) EPiece::S_##Id
+		// rodziny: długość składa się z największych pasujących kawałków, także gdy gracz wybrał krótszy
+		static const TArray<TArray<EPiece>> Families = {
+			{S(wall_4m), S(wall_2m), S(wall_1m)}, {S(battlement_2m), S(battlement_1m)}, {S(palisade_2m), S(palisade_1m)}, {S(wicker_2m), S(wicker_1m)},
+			{S(szkielet_2_2_zastrzaly), S(szkielet_1_2_zastrzaly)}, {S(szkielet_2_2_krzyz), S(szkielet_1_2_krzyz)}, {S(szkielet_2_2_rygle), S(szkielet_1_2_rygle)},
+			{S(szkielet_2_3_zastrzaly), S(szkielet_1_3_zastrzaly)}, {S(szkielet_2_3_krzyz), S(szkielet_1_3_krzyz)}, {S(szkielet_2_3_rygle), S(szkielet_1_3_rygle)},
+			{S(dzialowa_2_2), S(dzialowa_1_2)}, {S(dzialowa_2_3), S(dzialowa_1_3)},
+			{S(battlement_slit)}, {S(arrow_slit)}, {S(arrow_slit_cross)}, {S(podmurowka_1m)}, {S(witraz)}, {S(luk_1)}, {S(luk_2)}, {S(wallwalk_2m)} };
+		// sprzęty, które stawia się jeden za drugim: odstęp między nimi w jednostkach siatki
+		static const TMap<EPiece, int32> Gaps = {
+			{S(wiezba), 0}, {S(slupek_2), 4}, {S(slupek_3), 4}, {S(street_lamp), 12}, {S(brazier), 8}, {S(candle_stand), 4}, {S(banner), 4}, {S(bench), 0}, {S(pew), 0}, {S(table_long), 0}, {S(stool), 1}, {S(chair), 1}, {S(chest), 0},
+			{S(wardrobe), 0}, {S(beehives), 1}, {S(hay_rack), 0}, {S(feeding_trough), 0}, {S(log_pile), 0}, {S(block_pile), 0}, {S(crates_barrels), 0}, {S(ale_barrels), 0}, {S(arrow_barrel), 0}, {S(grain_bin), 0}, {S(granary_bin), 0}, {S(flour_sacks), 0},
+			{S(storage_shelves), 0}, {S(bread_shelf), 0}, {S(drying_shelf), 0}, {S(horse_stall), 0}, {S(scaffolding), 0}, {S(jetty), 0}, {S(fish_rack), 1}, {S(hide_frame), 1}, {S(plank_rack), 0}, {S(charcoal_store), 0}, {S(smoking_rack), 1},
+			{S(training_dummy), 2}, {S(archery_target), 2}, {S(armour_stand), 0}, {S(sickbed), 1}, {S(tanning_vats), 0}, {S(saddle_rack), 0}, {S(inn_table), 2}, {EPiece::WeaponRack, 0}, {EPiece::Trough, 0}, {EPiece::Stall, 1}, {EPiece::GameRack, 1} };
+		FRowInfo R;
+		for (const TArray<EPiece>& F : Families) if (F.Contains(K)) { R.Parts = F; R.bWall = true; R.bRing = K != S(wallwalk_2m); }
+		if (const int32* G = Gaps.Find(K)) { R.Parts = {K}; R.Gap = *G; }
+		if (K == S(wall_1m) || K == S(wall_2m) || K == S(wall_4m)) R.Corner = S(wall_corner);
+		if (K == S(battlement_1m) || K == S(battlement_2m)) R.Corner = S(battlement_corner);
+		R.bLayers = K == S(wall_1m) || K == S(wall_2m) || K == S(wall_4m) || K == S(wall_corner) || K == S(wall_t) || K == S(wall_end);
+#undef S
+		return R;
+	}
+
+	void AddLayers(TArray<FPlacedPiece>& Pieces, int32 Layers, const TSet<int64>& Taken)
+	{
+		const int32 N = Pieces.Num();
+		for (int32 I = 0; I < N; ++I)
+			for (int32 L = 1; L < Layers; ++L)
+			{
+				FPlacedPiece Q = Pieces[I];
+				Q.At.Y += L * Info(Q.Kind).Size.Y;
+				if (!IsFree(Taken, Q)) break;
+				Pieces.Add(Q);
+			}
+	}
+
+	/** Mury, palisady, gotowe ściany i sprzęty w rzędzie: z całych modeli, bez przycinania. */
+	static TArray<FPlacedPiece> DragRow(const FPlacedPiece& Start, const FIntVector& From, const FIntVector& To, EShape Shape, const TSet<int64>& Taken, const FVector& View)
+	{
+		const FRowInfo R = Row(Start.Kind);
+		FBuilder B;
+		B.Taken = Taken;
+		const FIntVector S0 = SizeOf(Start), D = To - From;
+		// rząd zaczęty na murze idzie po jego wierzchu, także gdy mur schodzi schodkami za terenem
+		bool bOnTop = false;
+		for (int32 Z = 0; Z < S0.Z; ++Z) for (int32 X = 0; X < S0.X; ++X) bOnTop |= Taken.Contains(Vox(Start.At + FIntVector(X, -1, Z)));
+		auto Put = [&](FPlacedPiece P)
+		{
+			if (!bOnTop) return B.Put(P);
+			const FIntVector S = SizeOf(P);
+			for (const int32 O : {0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6, -7, 7, -8, 8})
+			{
+				P.At.Y = Start.At.Y + O;
+				if (!IsFree(Taken, P.At - FIntVector(0, 1, 0), FIntVector(S.X, 1, S.Z)) && IsFree(B.Taken, P)) return B.Put(P);
+			}
+			return false;
+		};
+		const int32 Deep = Info(R.Parts[0]).Size.Z, Step = Info(R.Parts.Last()).Size.X;
+		// bok z największych kawałków; przy przeszkodzie próbuje krótszych, a zajęte miejsce omija
+		auto Side = [&](int32 Rot, int32 Across, int32 A, int32 E, bool bBack)
+		{
+			const bool bX = Rot % 2 == 0;
+			while (E - A >= Step)
+			{
+				int32 Done = Step;
+				for (const EPiece K : R.Parts)
+				{
+					const int32 L = Info(K).Size.X;
+					if (L > E - A) continue;
+					FPlacedPiece P = Start;
+					P.Kind = K; P.Rot = uint8(Rot); P.At = FIntVector(Across, Start.At.Y, Across);
+					Axis(P.At, bX) = bBack ? E - L : A;
+					if (Put(P)) { Done = L; break; }
+				}
+				(bBack ? E : A) += bBack ? -Done : Done;
+			}
+		};
+
+		if (Shape == EShape::Outline && R.bRing)
+		{
+			auto Span = [&](int32 P, int32 F, int32 T, int32& A, int32& E)
+			{
+				F -= FMath::Abs(F - P) % 2;      // ten sam rytm co podgląd, czyli co stojący mur
+				A = T < F ? F - ((F - T + 1) / 2) * 2 : F;
+				E = T < F ? F + 2 : F + ((T - F) / 2 + 1) * 2;
+			};
+			int32 X0, X1, Z0, Z1;
+			Span(Start.At.X, From.X, To.X, X0, X1);
+			Span(Start.At.Z, From.Z, To.Z, Z0, Z1);
+			if (FMath::Min(X1 - X0, Z1 - Z0) >= 2 * Deep + 2)
+			{
+				const bool bCorner = R.Corner != EPiece::Count;
+				const int32 C = bCorner ? Info(R.Corner).Size.X : 0, In = bCorner ? C : Deep;
+				if (bCorner)
+				{
+					FPlacedPiece P = Start;
+					P.Kind = R.Corner;
+					const FIntPoint At[] = {{X1 - C, Z0}, {X1 - C, Z1 - C}, {X0, Z1 - C}, {X0, Z0}};      // model narożnika patrzy na stronę Rot i następną
+					for (int32 I = 0; I < 4; ++I) { P.Rot = uint8(I); P.At = FIntVector(At[I].X, Start.At.Y, At[I].Y); Put(P); }
+				}
+				Side(0, Z0, X0 + C, X1 - C, false);
+				Side(2, Z1 - Deep, X0 + C, X1 - C, false);
+				Side(3, X0, Z0 + In, Z1 - In, false);
+				Side(1, X1 - Deep, Z0 + In, Z1 - In, false);
+				return MoveTemp(B.Out);
+			}
+		}
+
+		const bool bX = FMath::Abs(D.X) >= FMath::Abs(D.Z), bBack = Axis(D, bX) < 0;
+		if (!R.bWall)
+		{
+			const int32 L = Axis(S0, bX) + R.Gap, N = FMath::Abs(Axis(To, bX) - (Axis(Start.At, bX) + (bBack ? Axis(S0, bX) - 1 : 0))) / L;
+			for (int32 I = 0; I <= N; ++I) { FPlacedPiece P = Start; Axis(P.At, bX) += (bBack ? -I : I) * L; Put(P); }
+			return MoveTemp(B.Out);
+		}
+		const bool bTurn = (Start.Rot % 2 == 0) != bX;
+		const int32 Rot = bTurn ? OuterSide(bX, FVector(From) + 0.5, {}, View) : Start.Rot;
+		const int32 Across = bTurn ? Axis(From, !bX) - FMath::Abs(Axis(From, !bX) - Axis(Start.At, !bX)) % FMath::Max(Deep, 1) : Axis(Start.At, !bX);
+		// gdy podgląd dotyka stojącego kawałka, rząd zaczyna się przy nim; inaczej w klikniętym polu
+		const int32 G0 = Axis(Start.At, bX), G1 = G0 + Axis(S0, bX);
+		FIntVector Join = Start.At;
+		Axis(Join, bX) = bBack ? G1 : G0 - 1;
+		int32 A, E;
+		const int32 F = Axis(From, bX) - FMath::Abs(Axis(From, bX) - G0) % 2, T = Axis(To, bX);
+		if (bBack) { E = !bTurn && Taken.Contains(Vox(Join)) ? G1 : F + 2; A = E - FMath::DivideAndRoundUp(FMath::Max(E - T, Step), Step) * Step; }
+		else { A = !bTurn && Taken.Contains(Vox(Join)) ? G0 : F; E = A + FMath::DivideAndRoundUp(FMath::Max(T + 1 - A, Step), Step) * Step; }
+		Side(Rot, Across, A, E, bBack);
+		return MoveTemp(B.Out);
 	}
 
 	uint8 OuterSide(bool bAlongX, const FVector& At, TConstArrayView<FPlacedPiece> Pieces, const FVector& View)
@@ -204,7 +340,7 @@ namespace Korona
 	}
 
 	/** Schody i sprzęty: strona, wysokość podparcia i sprawdzenie miejsca. */
-	static void Stand(EPiece Kind, const FAim& Aim, const FPlacedPiece* T, TConstArrayView<FPlacedPiece> Pieces, const TSet<int64>& Taken, int32 Turns, FSnap& Out)
+	static void Stand(EPiece Kind, const FAim& Aim, const FPlacedPiece* T, TConstArrayView<FPlacedPiece> Pieces, const TSet<int64>& Taken, int32 Turns, const FGrid& Grid, FSnap& Out)
 	{
 		const FVector& L = Aim.Point;
 		const FVector& N = Aim.Normal;
@@ -234,7 +370,7 @@ namespace Korona
 		}
 
 		const FIntVector S = SizeOf(P);
-		P.At = FIntVector(FMath::RoundToInt(L.X - S.X * 0.5), Ground, FMath::RoundToInt(L.Z - S.Z * 0.5));
+		P.At = FIntVector(Grid.At(L.X - S.X * 0.5, true), Ground, Grid.At(L.Z - S.Z * 0.5, false));
 		if (bSide)
 		{
 			const bool bX = FMath::Abs(N.X) > FMath::Abs(N.Z);
@@ -333,7 +469,7 @@ namespace Korona
 		Pieces.Append(Rest);
 	}
 
-	FSnap Snap(EPiece Kind, const FAim& Aim, TConstArrayView<FPlacedPiece> Pieces, const TSet<int64>& Taken, int32 Turns, int32 Height)
+	FSnap Snap(EPiece Kind, const FAim& Aim, TConstArrayView<FPlacedPiece> Pieces, const TSet<int64>& Taken, int32 Turns, int32 Height, const FGrid& Grid)
 	{
 		const FVector& L = Aim.Point;
 		const FVector& N = Aim.Normal;
@@ -362,7 +498,7 @@ namespace Korona
 		if (T && T->Kind == EPiece::Dach) T = nullptr;
 
 		// ---------- schody i sprzęty mają własne podparcie: podłoga, blat, ściana albo sufit ----------
-		if (IsStairs(Kind) || IsGear(Kind)) { Stand(Kind, Aim, T, Pieces, Taken, Turns, Out); return Out; }
+		if (IsStairs(Kind) || IsGear(Kind)) { Stand(Kind, Aim, T, Pieces, Taken, Turns, Grid, Out); return Out; }
 
 		// ---------- okno, zastrzał i drzwi wchodzą w ścianę ----------
 		if (IsOpening(Kind) && T && IsWall(T->Kind) && !bFlat && (T->Kind == EPiece::Cube || (RotOf(N) + T->Rot) % 2 == 0))
@@ -373,7 +509,7 @@ namespace Korona
 			P.Rot = T->Kind == EPiece::Cube ? OuterSide(bX, L, Pieces, Aim.View) : T->Rot;
 			P.At = T->At;
 			const bool bModule = Kind != EPiece::Door && T->Kind == EPiece::Infill && T->CutW == 0 && T->CutH == 0;
-			if (!bModule) Axis(P.At, bX) = FMath::RoundToInt((bX ? L.X : L.Z) - S.X * 0.5);
+			if (!bModule) Axis(P.At, bX) = Grid.At((bX ? L.X : L.Z) - S.X * 0.5, bX);
 			if (Kind == EPiece::Door)      // próg na spodzie ściany
 				while (Taken.Contains(Vox(P.At - FIntVector(0, 1, 0))) && P.At.Y > T->At.Y - S.Y) --P.At.Y;
 			else if (!bModule) P.At.Y = FMath::RoundToInt(L.Y - S.Y * 0.5);
@@ -472,7 +608,7 @@ namespace Korona
 			const int32 Os = bFlat ? 1 : FMath::Abs(N.X) > FMath::Abs(N.Z) ? 0 : 2;
 			int32 A[3];
 			for (int32 I = 0; I < 3; ++I)
-				A[I] = I == Os ? FMath::RoundToInt(L[I]) - (N[I] < 0 ? (int32)R[I] : 0) : I == 1 ? FMath::FloorToInt(L[I]) : FMath::RoundToInt(L[I] - R[I] * 0.5);
+				A[I] = I == Os ? FMath::RoundToInt(L[I]) - (N[I] < 0 ? (int32)R[I] : 0) : I == 1 ? FMath::FloorToInt(L[I]) : Grid.At(L[I] - R[I] * 0.5, I == 0);
 			P.At = FIntVector(A[0], A[1], A[2]);
 			if (T && !bFlat && Kind == EPiece::Plank) P.At.Y = T->At.Y + TS.Y - 1;                       // podłoga równo z wierzchem ściany
 			else if (T && !bFlat && bThin && (P.Rot + T->Rot) % 2 == 0 && IsLinear(T->Kind))              // przedłużenie ściany trzyma jej linię i poziom
@@ -562,6 +698,7 @@ namespace Korona
 			}
 			return Roofs;
 		}
+		if (Shape != EShape::Single && To != From && Row(Start.Kind).Parts.Num()) return DragRow(Start, From, To, Shape, Taken, View);
 		FBuilder B;
 		B.Taken = Taken;
 		FPlacedPiece P = Start;

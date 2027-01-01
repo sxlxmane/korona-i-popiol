@@ -68,7 +68,6 @@ public:
 
 	void Wybierz(int32 Nr, bool bOdRazu = false);
 	void Piorun(bool bBlisko = false);
-	void UstawGlosnosc(float V);      // zapamiętuje ją do następnego uruchomienia
 	bool Dzien() const { return WysokoscSlonca > 0.f; }
 	/** Ile świecą ognie i lampy: nocą oko jest czulsze, więc ta sama świeca nie może prześwietlić pokoju. */
 	float MocOgnia() const { return FMath::Clamp(FMath::Pow(2.f, (Ekspozycja - 0.3f) * 0.82f), 0.12f, 1.f); }
@@ -80,7 +79,6 @@ public:
 	bool bCzasPlynie = true;
 	bool bZmienna = false;          // sama wybiera następną pogodę
 	float KierunekWiatru = 25.f;    // dokąd wieje, stopnie
-	float Glosnosc = 0.8f;
 	float PoraRoku = 1.f;           // 0 wiosna, 1 lato, 2 jesień, 3 zima; sama jeszcze nie płynie (czeka na kalendarz gry)
 
 	// --- stan do odczytu ---

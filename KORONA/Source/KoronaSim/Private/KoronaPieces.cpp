@@ -1,4 +1,5 @@
 #include "KoronaPieces.h"
+#include "KoronaBuild.h"
 #include "KoronaDach.h"
 
 namespace Korona
@@ -179,6 +180,9 @@ namespace Korona
 		return N % 3;
 	}
 
+	/** Palisada, wiklina i gotowe ściany: model ma około 20 cm w polu szerokim na pół metra. */
+	static bool IsThinPanel(EPiece K) { return IsGear(K) && Gear(K).bRow && Info(K).Size.Z == 1; }
+
 	void FSurroundings::Add(TConstArrayView<FPlacedPiece> Pieces)
 	{
 		Taken.Append(Occupied(Pieces));
@@ -189,6 +193,7 @@ namespace Korona
 			if (P.Kind == EPiece::Dach) Dachy.AddUnique(P);
 			if (P.Kind == EPiece::Fence) AnyInBox(P.At, FIntVector(SizeOf(P).X, 1, SizeOf(P).Z), [&](const FIntVector& V) { FenceBases.Add(Vox(V)); return false; });
 			const int32 Family = P.Kind == EPiece::Fundament ? 1 : P.Kind == EPiece::Sciana ? 2 : IsOpening(P.Kind) ? 3 : P.Kind == EPiece::Belka ? 4 : P.Kind == EPiece::Porecz ? 5 : 0;
+			if (IsThinPanel(P.Kind)) AnyInBox(P.At, SizeOf(P), [&](const FIntVector& V) { Panels.Add(Vox(V), P.Rot % 2); return false; });
 			if (P.Kind == EPiece::Slup) AnyInBox(P.At, SizeOf(P), [&](const FIntVector& V) { Posts.Add(Vox(V)); return false; });
 			if (Family) AnyInBox(P.At, SizeOf(P), [&](const FIntVector& V) { Walls.Add(Vox(V), uint8(Family * 2 + P.Rot % 2)); return false; });
 		}
@@ -452,6 +457,26 @@ namespace Korona
 		if (IsGear(Kind))
 		{
 			T.AddToTranslation(FVector(0, 0, -double(Piece.Form)));
+			if (IsThinPanel(Kind) && Row(Kind).bWall)
+			{
+				// narożnik i połączenie T: koniec dochodzi do osi ściany w poprzek, a na rogu nie wystaje za nią
+				const bool bX = Rot % 2 == 0;
+				const FIntVector S = SizeOf(Piece), Along(bX, 0, !bX), Side(!bX, 0, bX);
+				auto Cross = [&](const FIntVector& V) { const uint8* O = Around.Panels.Find(Vox(V)); return O && *O == (bX ? 1 : 0); };
+				const int32 L = bX ? S.X : S.Z;
+				double End[2];
+				for (const int32 E : {0, 1})
+				{
+					const FIntVector Last = At + Along * (E ? L - 1 : 0), Next = Last + Along * (E ? 1 : -1);
+					End[E] = Cross(Next) ? 25.0 : !Around.Panels.Contains(Vox(Next)) && (Cross(Last + Side) || Cross(Last - Side)) ? -14.0 : 0.0;
+				}
+				if (End[0] != 0.0 || End[1] != 0.0)
+				{
+					const double Full = L * UNIT_CM;
+					T.SetScale3D(FVector((Full + End[0] + End[1]) / Full, 1, 1) * T.GetScale3D());
+					T.AddToTranslation((bX ? FVector(1, 0, 0) : FVector(0, 1, 0)) * (End[1] - End[0]) * 0.5);
+				}
+			}
 			Out.Add({FName(Info(Kind).Id), T});
 			return;
 		}
