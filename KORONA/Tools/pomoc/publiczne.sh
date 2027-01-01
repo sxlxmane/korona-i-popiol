@@ -8,7 +8,7 @@ for d in Source Config Data Tools; do rm -rf "$C/KORONA/$d"; cp -r KORONA/$d $C/
 rm -rf $C/KORONA/Content/UI/Obrazy $C/KORONA/Content/UI/Fonty
 cp -r KORONA/Content/UI/Obrazy KORONA/Content/UI/Fonty $C/KORONA/Content/UI/
 cp KORONA/KORONA.uproject $C/KORONA/
-cp Publiczne/README.md Publiczne/CHANGELOG.html $C/
+cp Publiczne/README.md Publiczne/CHANGELOG.md $C/; rm -f $C/CHANGELOG.html      # GitHub pokazuje .html jako kod
 rm -rf Publiczne/korona-i-popiol/obrazy; cp -r Publiczne/obrazy $C/obrazy
 find $C/KORONA -name __pycache__ -prune -exec rm -rf {} +
 sed -i '/SecurityToken/d' $C/KORONA/Config/DefaultEngine.ini

@@ -50,4 +50,4 @@ Kod gry (`KORONA/Source`), dane świata (`KORONA/Data`), skrypty, które robią 
 
 *Code, world data and tools. Third-party art packs are inside the released game only, not here.*
 
-Lista zmian: [CHANGELOG.html](CHANGELOG.html)
+Lista zmian: [CHANGELOG.md](CHANGELOG.md)
