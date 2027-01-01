@@ -1,18 +1,24 @@
-# Korona i popiół
+![Korona i popiół](obrazy/baner.jpg)
 
-![Menu główne](obrazy/menu.jpg)
+<div align="center">
 
-Średniowieczna gra o budowaniu królestwa z popiołów spalonego miasta. Unreal Engine 5.9, Windows. Gra się samemu albo we dwóch królów naraz.
+### Z popiołów spalonego miasta wznieś królestwo. Sam albo we dwóch królów.
 
-*A medieval kingdom builder in Unreal Engine 5.9, for one or two kings. The game is in Polish.*
+[<img src="obrazy/pobierz.png" alt="Pobierz grę" width="400">](https://github.com/sxlxmane/korona-i-popiol/releases/latest/download/KoronaIPopiol-Instalator.exe)
 
-## Jak zagrać / How to play
+Za darmo · Windows 10 i 11 · pobiera 2,9 GB · potrzebuje 3,1 GB miejsca
 
-1. Wejdź w [**Releases**](../../releases/latest) i pobierz wszystkie części `KoronaIPopiol.zip.001`, `.002`… do jednego folderu. / *Download every part into one folder.*
-2. Otwórz część `.001` programem [7-Zip](https://www.7-zip.org) albo WinRAR i wypakuj. / *Open part `.001` with 7-Zip or WinRAR and extract. Ignore the `paczka` files, the game uses them for updates.*
-3. Uruchom **KORONA.exe**. Windows może zapytać, czy na pewno: gra nie ma płatnego podpisu. Wybierz „Więcej informacji”, potem „Uruchom mimo to”. / *Windows may warn about an unsigned app.*
+</div>
 
-Następne wersje gra pobiera sama: w menu pojawia się okno z szybkością i procentami. / *Later updates download inside the game.*
+## Instalacja / How to install
+
+1. **Pobierz** jeden plik: `KoronaIPopiol-Instalator.exe` (przycisk wyżej). / *Download one file with the button above.*
+2. **Uruchom go.** Windows może pokazać niebieskie ostrzeżenie, bo instalator nie ma płatnego podpisu. Kliknij **Więcej informacji**, potem **Uruchom mimo to**. / *On the blue Windows warning choose **More info**, then **Run anyway**.*
+3. **Kliknij Zainstaluj.** Folder możesz zmienić. Na końcu zostaje skrót na pulpicie. / *Click **Zainstaluj** (Install). You can change the folder first.*
+
+<div align="center"><img src="obrazy/instalator.png" alt="Okno instalatora" width="640"></div>
+
+Przerwane pobieranie instalator dokończy od miejsca, w którym stanęło. Następne wersje gra pobiera sama: w menu pojawia się okno z szybkością i procentami. Żeby usunąć grę, skasuj jej folder i skrót. / *Interrupted downloads resume. Later updates download inside the game. To remove the game, delete its folder and shortcut.*
 
 **Potrzebne:** Windows 10 lub 11, 64 bity; karta z DirectX 12; 16 GB pamięci. Na RX 9070 XT gra chodzi w ok. 100 klatkach w 1080p; słabszym kartom pomaga suwak „Skala obrazu” w opcjach.
 

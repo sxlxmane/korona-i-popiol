@@ -8,6 +8,8 @@ skad, dokad, opis = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 e
 wersja = json.load(open(os.path.join(skad, 'KORONA/Data/wersja.json'), encoding='utf-8'))['wersja']
 pliki = sorted(os.path.relpath(os.path.join(d, f), skad).replace('\\', '/') for d, _, L in os.walk(skad) for f in L)
 pliki = [p for p in pliki if not p.startswith('Manifest_') and '/Saved/' not in p and not p.endswith('.pdb')]
+CRT = ('msvcp140', 'vcruntime140', 'concrt140', 'vccorlib140')
+pliki.sort(key=lambda p: os.path.basename(p).startswith(CRT))      # biblioteki Visual C++ na końcu, żeby nie przesuwały reszty
 KOTWICA = 2048      # pierwsze bajty bloku; po nich gra znajduje w starych plikach bloki, które tylko się przesunęły (Unreal układa dane co 2048 bajtów)
 def skroty(p):
     with open(os.path.join(skad, p), 'rb') as f: return [(hashlib.sha1(b).hexdigest(), hashlib.sha1(b[:KOTWICA]).hexdigest()[:16]) for b in iter(lambda: f.read(BLOK), b'')]
