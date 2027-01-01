@@ -1,0 +1,319 @@
+{
+  "opis": "size = [szerokość x, wysokość y, głębokość z] w jednostkach 0,5 m; wood i stone w dziesiątych częściach",
+  "stale": {
+    "U": 0.5,
+    "PER": 4,
+    "TOP": 40,
+    "SPAN": 6,
+    "LOW": 4,
+    "MIN_ROOM": 24,
+    "PER_MAN": 9,
+    "MAX_POP": 12,
+    "SIDES": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "MATERIALS": [
+      {
+        "name": "Glina, strzecha, kamień polny",
+        "stage": 1,
+        "hp": 1.0
+      },
+      {
+        "name": "Deski i gont",
+        "stage": 2,
+        "hp": 1.5
+      },
+      {
+        "name": "Kamień ciosany i dachówka",
+        "stage": 3,
+        "hp": 2.5
+      }
+    ],
+    "KINDS": {
+      "stone": {
+        "name": "Kamień",
+        "size": [
+          2,
+          1,
+          1
+        ],
+        "wood": 0,
+        "hp": 6,
+        "time": 0.15
+      },
+      "post": {
+        "name": "Słup",
+        "size": [
+          1,
+          4,
+          1
+        ],
+        "wood": 6,
+        "hp": 8,
+        "time": 0.2
+      },
+      "beam": {
+        "name": "Belka",
+        "size": [
+          4,
+          1,
+          1
+        ],
+        "wood": 5,
+        "hp": 8,
+        "time": 0.2
+      },
+      "beam_short": {
+        "name": "Krótka belka",
+        "size": [
+          2,
+          1,
+          1
+        ],
+        "wood": 3,
+        "hp": 5,
+        "time": 0.1
+      },
+      "infill": {
+        "name": "Wypełnienie",
+        "size": [
+          2,
+          2,
+          1
+        ],
+        "wood": 3,
+        "hp": 6,
+        "time": 0.15
+      },
+      "cube": {
+        "name": "Kostka",
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "wood": 1,
+        "hp": 3,
+        "time": 0.05
+      },
+      "plank": {
+        "name": "Deski",
+        "size": [
+          2,
+          1,
+          2
+        ],
+        "wood": 3,
+        "hp": 5,
+        "time": 0.1
+      },
+      "window": {
+        "name": "Okno",
+        "size": [
+          2,
+          2,
+          1
+        ],
+        "wood": 4,
+        "hp": 5,
+        "time": 0.2
+      },
+      "door": {
+        "name": "Drzwi",
+        "size": [
+          2,
+          4,
+          1
+        ],
+        "wood": 8,
+        "hp": 8,
+        "time": 0.3
+      },
+      "roof": {
+        "name": "Pokrycie",
+        "size": [
+          2,
+          2,
+          2
+        ],
+        "slope": true,
+        "wood": 4,
+        "hp": 5,
+        "time": 0.15
+      },
+      "ridge": {
+        "name": "Kalenica",
+        "size": [
+          2,
+          1,
+          2
+        ],
+        "slope": true,
+        "wood": 2,
+        "hp": 4,
+        "time": 0.1
+      },
+      "brace": {
+        "name": "Zastrzał",
+        "size": [
+          2,
+          2,
+          1
+        ],
+        "wood": 3,
+        "hp": 6,
+        "time": 0.15
+      },
+      "bed": {
+        "name": "Łoże",
+        "size": [
+          2,
+          1,
+          4
+        ],
+        "makes": "house",
+        "wood": 95,
+        "hp": 15,
+        "time": 0.8
+      },
+      "sawhorse": {
+        "name": "Kozioł",
+        "size": [
+          3,
+          2,
+          2
+        ],
+        "makes": "lumber",
+        "wood": 5,
+        "hp": 15,
+        "time": 0.6
+      },
+      "game_rack": {
+        "name": "Wieszak",
+        "size": [
+          3,
+          3,
+          1
+        ],
+        "makes": "hunter",
+        "wood": 45,
+        "hp": 15,
+        "time": 0.6
+      },
+      "weapon_rack": {
+        "name": "Stojak na broń",
+        "size": [
+          4,
+          3,
+          1
+        ],
+        "makes": "barracks",
+        "wood": 295,
+        "hp": 25,
+        "time": 4.0
+      },
+      "stone_bench": {
+        "name": "Kamieniarz",
+        "size": [
+          3,
+          2,
+          2
+        ],
+        "makes": "quarry",
+        "wood": 95,
+        "hp": 25,
+        "time": 1.0
+      },
+      "archer_post": {
+        "name": "Łucznik",
+        "size": [
+          2,
+          2,
+          2
+        ],
+        "makes": "tower",
+        "wood": 100,
+        "stone": 150,
+        "hp": 25,
+        "time": 1.0
+      },
+      "quern": {
+        "name": "Żarna",
+        "size": [
+          3,
+          2,
+          2
+        ],
+        "makes": "mill",
+        "wood": 60,
+        "hp": 20,
+        "time": 1.0
+      },
+      "oven": {
+        "name": "Piec",
+        "size": [
+          4,
+          3,
+          3
+        ],
+        "makes": "bakery",
+        "wood": 60,
+        "hp": 30,
+        "time": 1.5
+      },
+      "stall": {
+        "name": "Kram",
+        "size": [
+          4,
+          2,
+          2
+        ],
+        "makes": "market",
+        "wood": 395,
+        "stone": 200,
+        "hp": 25,
+        "time": 4.0
+      }
+    },
+    "FRAME": [
+      "stone",
+      "post",
+      "beam",
+      "beam_short",
+      "infill",
+      "cube",
+      "plank",
+      "window",
+      "door",
+      "roof",
+      "ridge",
+      "brace"
+    ],
+    "GEAR": [
+      "bed",
+      "sawhorse",
+      "game_rack",
+      "weapon_rack",
+      "stone_bench",
+      "archer_post",
+      "stall",
+      "quern",
+      "oven"
+    ]
+  }
+}

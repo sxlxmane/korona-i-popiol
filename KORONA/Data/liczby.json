@@ -1,0 +1,465 @@
+{
+  "MAP": 96,
+  "CELL": 2.0,
+  "TICK": 0.05,
+  "START_WOOD": 120,
+  "START_FOOD": 80,
+  "START_STONE": 0,
+  "START_VILLAGERS": 6,
+  "ATTACK_AT": 1800.0,
+  "WARN_BEFORE": 180.0,
+  "RAIDERS": 8,
+  "EAT_EVERY": 20.0,
+  "GROW_EVERY": 18.0,
+  "FORAGE_TIME": 9.0,
+  "FORAGE_FOOD": 1,
+  "WINTER_EAT": 1.25,
+  "HEAT_EVERY": 45.0,
+  "WINTER_WARN": 120.0,
+  "HEAL_NEAR_HALL": 1.0,
+  "GROW_FOOD": 10,
+  "STARVE_EVERY": 15.0,
+  "TREE_WOOD": 20,
+  "WOOD_CARRY": 5,
+  "CHOP_TIME": 3.0,
+  "DEER_FOOD": 20,
+  "DEER_START": 16,
+  "DEER_MAX": 20,
+  "DEER_EVERY": 20.0,
+  "DEER_HEAR": 6.5,
+  "DEER_FEAR": 3.0,
+  "DEER_FEAR_KING": 4.5,
+  "DEER_RUN": 3.0,
+  "CLAIM_FOOD": 30,
+  "CLAIM_MORE": 15,
+  "CLAIM_TIME": 4.0,
+  "CLAIM_REACH": 2.6,
+  "CAMP_GUARDS": 4,
+  "RUIN_GUARDS": 2,
+  "RAIDERS_LESS": 5,
+  "WOLVES": 4,
+  "WOLF_EVERY": 150.0,
+  "WOLF_LEASH": 10.0,
+  "WOLF_SEES": 5.5,
+  "WOLF_RUN": 3.7,
+  "FIELD_GROW": 420.0,
+  "PLOUGH_TIME": 5.0,
+  "REAP_TIME": 4.0,
+  "FIELD_GRAIN": 3,
+  "BATCH": 4,
+  "CRAFT_TIME": 9.0,
+  "BREAD": 10,
+  "TRAIN_WOOD": 15,
+  "TRAIN_FOOD": 15,
+  "TRAIN_TIME": 8.0,
+  "STONE_CARRY": 4,
+  "MINE_TIME": 4.0,
+  "TOWER_RANGE": 7.5,
+  "TOWER_DMG": 7,
+  "TOWER_EVERY": 1.2,
+  "STAGES": [
+    {
+      "name": "Wioska",
+      "wood": 0,
+      "stone": 0,
+      "people": 0,
+      "time": 0.0,
+      "hall_pop": 8
+    },
+    {
+      "name": "Gród",
+      "wood": 120,
+      "stone": 0,
+      "people": 10,
+      "time": 15.0,
+      "hall_pop": 12
+    },
+    {
+      "name": "Miasteczko",
+      "wood": 200,
+      "stone": 80,
+      "people": 16,
+      "time": 25.0,
+      "hall_pop": 18
+    }
+  ],
+  "STONE_WALL_HP": 2.5,
+  "TRADES": {
+    "food": {
+      "give": "wood",
+      "amount": 30,
+      "get": 15,
+      "text": "30 drewna → 15 jedzenia"
+    },
+    "stone": {
+      "give": "wood",
+      "amount": 30,
+      "get": 10,
+      "text": "30 drewna → 10 kamienia"
+    }
+  },
+  "KING_AURA": 6.0,
+  "KING_BONUS": 1.15,
+  "KING_JUMP": 4.4,
+  "GRAVITY": 9.8,
+  "KING_REACH": 1.8,
+  "KING_SWING": 0.6,
+  "KING_DOWN": 20.0,
+  "KING_HEAL": 2.0,
+  "UNITS": {
+    "villager": {
+      "name": "Chłop",
+      "hp": 25,
+      "speed": 2.6,
+      "dmg": 2
+    },
+    "warrior": {
+      "name": "Zbrojny",
+      "hp": 60,
+      "speed": 3.0,
+      "dmg": 8
+    },
+    "king": {
+      "name": "Król",
+      "hp": 120,
+      "speed": 3.4,
+      "dmg": 12
+    },
+    "raider": {
+      "name": "Najeźdźca",
+      "hp": 45,
+      "speed": 2.2,
+      "dmg": 6
+    },
+    "deer": {
+      "name": "Jeleń",
+      "hp": 10,
+      "speed": 1.0,
+      "dmg": 0
+    },
+    "wolf": {
+      "name": "Wilk",
+      "hp": 34,
+      "speed": 1.0,
+      "dmg": 6
+    },
+    "bandit": {
+      "name": "Zbój",
+      "hp": 45,
+      "speed": 2.6,
+      "dmg": 6
+    }
+  },
+  "RAIDER_VS_BUILDING": 0.4,
+  "REPAIR": 10.0,
+  "REPAIR_RAID": 1.0,
+  "BUILDINGS": {
+    "site": {
+      "name": "Budowla",
+      "size": 1,
+      "hp": 1,
+      "cost": 0,
+      "time": 1.0,
+      "workers": 0,
+      "pop": 0,
+      "desc": "Składasz ją z części. O tym, czym będzie, decyduje wyposażenie."
+    },
+    "hall": {
+      "name": "Dwór",
+      "size": 3,
+      "hp": 600,
+      "cost": 0,
+      "time": 1.0,
+      "workers": 0,
+      "pop": 8,
+      "desc": "Siedziba pana. Jeśli padnie, przegrywasz."
+    },
+    "house": {
+      "name": "Chata",
+      "size": 2,
+      "hp": 180,
+      "cost": 30,
+      "time": 10.0,
+      "workers": 0,
+      "pop": 4,
+      "desc": "Miejsce dla 4 kolejnych ludzi."
+    },
+    "lumber": {
+      "name": "Drwal",
+      "size": 2,
+      "hp": 180,
+      "cost": 20,
+      "time": 8.0,
+      "workers": 2,
+      "pop": 0,
+      "desc": "Ludzie ścinają pobliskie drzewa. Stawiaj przy lesie."
+    },
+    "hunter": {
+      "name": "Łowca",
+      "size": 2,
+      "hp": 180,
+      "cost": 25,
+      "time": 8.0,
+      "workers": 2,
+      "pop": 0,
+      "desc": "Ludzie polują na jelenie w okolicy."
+    },
+    "barracks": {
+      "name": "Koszary",
+      "size": 2,
+      "hp": 260,
+      "cost": 50,
+      "time": 14.0,
+      "workers": 0,
+      "pop": 0,
+      "desc": "Zamienia wolnego chłopa w zbrojnego."
+    },
+    "wall": {
+      "name": "Mur",
+      "size": 1,
+      "hp": 150,
+      "cost": 3,
+      "time": 2.0,
+      "workers": 0,
+      "pop": 0,
+      "desc": "Przeciągnij myszą, żeby postawić linię."
+    },
+    "gate": {
+      "name": "Brama",
+      "size": 1,
+      "hp": 200,
+      "cost": 10,
+      "time": 4.0,
+      "workers": 0,
+      "pop": 0,
+      "desc": "Przepuszcza twoich, zatrzymuje wrogów."
+    },
+    "quarry": {
+      "name": "Kamieniołom",
+      "size": 2,
+      "hp": 220,
+      "cost": 30,
+      "time": 10.0,
+      "workers": 2,
+      "pop": 0,
+      "stage": 2,
+      "desc": "Ludzie wydobywają kamień. Stawiaj przy skałach."
+    },
+    "tower": {
+      "name": "Wieża",
+      "size": 2,
+      "hp": 350,
+      "cost": 40,
+      "stone": 15,
+      "time": 14.0,
+      "workers": 0,
+      "pop": 0,
+      "stage": 2,
+      "desc": "Sama ostrzeliwuje wrogów w okolicy."
+    },
+    "market": {
+      "name": "Targ",
+      "size": 2,
+      "hp": 180,
+      "cost": 60,
+      "stone": 20,
+      "time": 14.0,
+      "workers": 0,
+      "pop": 0,
+      "stage": 3,
+      "desc": "Wymienia nadwyżkę drewna na jedzenie i kamień."
+    },
+    "mill": {
+      "name": "Młyn",
+      "size": 2,
+      "hp": 180,
+      "cost": 30,
+      "time": 10.0,
+      "workers": 1,
+      "pop": 0,
+      "desc": "Miele zboże z pola na mąkę."
+    },
+    "bakery": {
+      "name": "Piekarnia",
+      "size": 2,
+      "hp": 180,
+      "cost": 30,
+      "time": 10.0,
+      "workers": 1,
+      "pop": 0,
+      "desc": "Piecze chleb: 4 mąki i 1 drewno dają 10 jedzenia."
+    },
+    "field": {
+      "name": "Pole",
+      "size": 1,
+      "hp": 1,
+      "cost": 10,
+      "time": 1.0,
+      "workers": 0,
+      "pop": 0,
+      "desc": "8 x 8 m zboża. Wolni ludzie sieją wiosną i latem, a koszą, gdy dojrzeje. Zboże idzie do młyna."
+    }
+  },
+  "BUILD_ORDER": [
+    "wall",
+    "gate",
+    "field"
+  ],
+  "MADE": [
+    "house",
+    "lumber",
+    "hunter",
+    "barracks",
+    "quarry",
+    "tower",
+    "market",
+    "mill",
+    "bakery"
+  ],
+  "DAY_LENGTH": 240.0,
+  "SEASON_LENGTH": 480.0,
+  "SEASONS": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+  ],
+  "DAY_START": 0.27,
+  "DAY_CURVE": [
+    [
+      0.0,
+      0.21
+    ],
+    [
+      0.22,
+      0.32
+    ],
+    [
+      0.52,
+      0.6
+    ],
+    [
+      0.66,
+      0.7
+    ],
+    [
+      0.76,
+      0.79
+    ],
+    [
+      1.0,
+      1.21
+    ]
+  ],
+  "WX_START_FOG": 0.6,
+  "WX_FIRST_FRONT": 75.0,
+  "WX_FRONT_MIN": 40.0,
+  "WX_FRONT_MAX": 100.0,
+  "WX_FRONTS": {
+    "clear": {
+      "cloud": 0.15,
+      "precip": 0.0,
+      "storm": 0.0,
+      "fog": 0.05,
+      "wind": 0.25
+    },
+    "cloudy": {
+      "cloud": 0.65,
+      "precip": 0.0,
+      "storm": 0.0,
+      "fog": 0.12,
+      "wind": 0.45
+    },
+    "fog": {
+      "cloud": 0.55,
+      "precip": 0.0,
+      "storm": 0.0,
+      "fog": 0.65,
+      "wind": 0.15
+    },
+    "rain": {
+      "cloud": 0.9,
+      "precip": 0.6,
+      "storm": 0.0,
+      "fog": 0.25,
+      "wind": 0.55
+    },
+    "storm": {
+      "cloud": 1.0,
+      "precip": 1.0,
+      "storm": 1.0,
+      "fog": 0.2,
+      "wind": 1.0
+    },
+    "snow": {
+      "cloud": 0.9,
+      "precip": 0.8,
+      "storm": 0.0,
+      "fog": 0.3,
+      "wind": 0.7
+    }
+  },
+  "WX_WEIGHTS": {
+    "spring": {
+      "clear": 3.0,
+      "cloudy": 3.0,
+      "fog": 1.5,
+      "rain": 2.0,
+      "storm": 0.5
+    },
+    "summer": {
+      "clear": 5.0,
+      "cloudy": 2.5,
+      "rain": 1.0,
+      "storm": 1.5
+    },
+    "autumn": {
+      "clear": 1.5,
+      "cloudy": 3.0,
+      "fog": 2.5,
+      "rain": 2.5,
+      "storm": 0.5
+    },
+    "winter": {
+      "clear": 2.5,
+      "cloudy": 2.5,
+      "fog": 1.0,
+      "snow": 4.0
+    }
+  },
+  "WX_TEMP": {
+    "spring": 9.0,
+    "summer": 19.0,
+    "autumn": 8.0,
+    "winter": -5.0
+  },
+  "WX_MIST": {
+    "spring": 0.6,
+    "summer": 0.3,
+    "autumn": 0.7,
+    "winter": 0.25
+  },
+  "WET_MIN": {
+    "spring": 0.25,
+    "summer": 0.0,
+    "autumn": 0.3,
+    "winter": 0.1
+  },
+  "WET_RISE": 20.0,
+  "WET_DRY": 220.0,
+  "SNOW_BUILD": 80.0,
+  "SNOW_MELT": 120.0,
+  "WX_KEYS": [
+    "rain",
+    "snowfall",
+    "snow",
+    "wet",
+    "fog",
+    "cloud",
+    "storm",
+    "wind_x",
+    "wind_y",
+    "temp",
+    "autumn"
+  ]
+}

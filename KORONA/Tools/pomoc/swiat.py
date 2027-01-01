@@ -1,0 +1,5 @@
+# etapy budowy świata: KORONA_SWIAT="tekstury materialy woda mapa" bash Tools/pomoc/skrypt.sh swiat swiat -AllowCommandletRendering
+import os
+exec(open('G:/KORONAIPOPIOLUE5/KORONA/Tools/ue_swiat.py', encoding='utf-8').read(), globals())
+for e in os.environ.get('KORONA_SWIAT', '').split():
+    import time; t = time.time(); {'tekstury': tekstury, 'maski': lambda: tekstury('maski'), 'grunt': lambda: tekstury('grunt'), 'materialy': lambda: (grunt8(), woda8()), 'tablice': tablice, 'ziemia': lambda: grunt8(), 'woda': siec, 'mapa': mapa, 'rosliny': lambda: (zbior(), rosliny8()), 'sadz': lambda: sadz8(), 'dal': lambda: dal8(), 'zwykle': lambda: zwykle8(), 'porownaj': porownaj, 'trawy': lambda: trawy8(), 'daleka': lambda: (daleka8(), typy_lak()), 'laki': lambda: typy_lak(), 'ziola': lambda: (ziola8(), typy_lak()), 'pogoda': lambda: zbior(), 'lisc': lambda: (lisc8(), laka_zboze()), 'zboze': lambda: zboze8(), 'kamienie': lambda: kamienie8(), 'typy': lambda: typy_na_mapie(), 'skaly': lambda: skaly8(), 'skala': lambda: kora8('M_Skala8', False), 'modele': lambda: modele8()}[e](); print('KROK etap', e, round(time.time() - t))

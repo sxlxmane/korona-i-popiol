@@ -1,0 +1,8 @@
+# x m, y m, wysokość m, obrót, pochylenie, ruch w przód m, ruch w bok m, zmiana obrotu, godzina, pogoda (numer z listy gotowych), król: ile m przed kamerą (0 = bez króla)
+2342 1292 2.0 166 -3 0.7 -0.4 -2 17.9 1 4.4
+486 519 6 96 -4 14 3 6 8.2 1 0
+1538 -2885 2.0 150 -3 0.7 0.4 2 17.7 1 4.2
+-3266 3042 3 45 -5 10 4 8 9.5 0 0
+1522 -221 2.0 150 -3 0.7 0.4 2 17.8 1 4.2
+-2200 -700 60 90 -7 40 0 6 18.2 0 0
+1234 -2944 2.0 166 -3 0.7 0.4 2 17.6 0 4.2

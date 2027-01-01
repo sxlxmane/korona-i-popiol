@@ -1,0 +1,187 @@
+{
+  "N": 96,
+  "KINDS": {
+    "home": {
+      "name": "Dworska ziemia",
+      "gives": "",
+      "about": "Serce osady. Tu stoi dwór, od niego zaczyna się twoje królestwo."
+    },
+    "forest": {
+      "name": "Bór",
+      "gives": "drewno +15%",
+      "about": "Gęsty las. Dobre miejsce na chaty drwali."
+    },
+    "meadow": {
+      "name": "Żyzna łąka",
+      "gives": "zboże +25%",
+      "about": "Równa, otwarta ziemia. Najlepsza na pola i większe domy."
+    },
+    "game": {
+      "name": "Knieja",
+      "gives": "więcej jeleni, mięso +20%",
+      "about": "Ostoja zwierzyny. Tu trzyma się połowa stad, więc łowcy mają blisko."
+    },
+    "rock": {
+      "name": "Skalne wzgórze",
+      "gives": "kamień +25%",
+      "about": "Skały pod kamieniołom. Kamień pójdzie na wieżę i mury."
+    },
+    "camp": {
+      "name": "Obóz najeźdźców",
+      "gives": "słabszy najazd: 5 zamiast 8",
+      "about": "Stąd ruszają najazdy. Zbóje pilnują namiotów, więc przyprowadź wojsko."
+    },
+    "ruins": {
+      "name": "Ruiny kaplicy",
+      "gives": "skarb: drewno, kamień i jedzenie",
+      "about": "Opuszczona kaplica. Kilku zbójów pilnuje tego, co po niej zostało."
+    },
+    "wolves": {
+      "name": "Wilcza jama",
+      "gives": "koniec z wilkami, mięso +20%",
+      "about": "Leże watahy. Zimą nocą wilki podchodzą stąd pod osadę."
+    }
+  },
+  "BONUS": {
+    "forest": [
+      "wood",
+      0.15
+    ],
+    "meadow": [
+      "grain",
+      0.25
+    ],
+    "game": [
+      "meat",
+      0.2
+    ],
+    "rock": [
+      "stone",
+      0.25
+    ],
+    "wolves": [
+      "meat",
+      0.2
+    ]
+  },
+  "SOLID": {
+    "camp": [
+      [
+        -1,
+        -4
+      ],
+      [
+        0,
+        -4
+      ],
+      [
+        1,
+        -4
+      ],
+      [
+        -1,
+        -3
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        1,
+        -3
+      ],
+      [
+        -3,
+        -1
+      ],
+      [
+        -4,
+        -1
+      ],
+      [
+        -3,
+        2
+      ]
+    ],
+    "ruins": [
+      [
+        -3,
+        -4
+      ],
+      [
+        -2,
+        -4
+      ],
+      [
+        -1,
+        -4
+      ],
+      [
+        0,
+        -4
+      ],
+      [
+        1,
+        -4
+      ],
+      [
+        2,
+        -4
+      ],
+      [
+        3,
+        -4
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        5,
+        -4
+      ],
+      [
+        6,
+        -4
+      ]
+    ],
+    "wolves": [
+      [
+        -1,
+        -4
+      ],
+      [
+        0,
+        -4
+      ],
+      [
+        1,
+        -4
+      ],
+      [
+        -1,
+        -3
+      ],
+      [
+        1,
+        -3
+      ],
+      [
+        0,
+        -3
+      ]
+    ]
+  },
+  "TREASURE": {
+    "ruins": {
+      "wood": 60,
+      "stone": 40,
+      "food": 40
+    },
+    "camp": {
+      "wood": 40,
+      "stone": 0,
+      "food": 40
+    }
+  }
+}
