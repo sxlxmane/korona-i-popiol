@@ -7,6 +7,7 @@
 //   zetnij x_m y_m   (ścina najbliższe drzewo)   ruiny   (stawia spalone miasto)
 //   przejdz nazwa x0 y0 x1 y1   (król idzie z punktu do punktu, np. przez most; wypisuje, czy doszedł suchą nogą)
 //   aktualizacja pobierz|zainstaluj sekundy   (te same działania co guziki w oknie aktualizacji)
+//   graj nowa|wczytaj   zapisz   (jak guziki w menu; uruchamiać bez -KoronaBezZapisu, po odłożeniu własnego zapisu)
 //   ekran nazwa co sekundy   (zdjęcie z interfejsem; co: gra menu graj razem opcje pauza mapa pogoda budowa kraina)
 //   zaloz | dolacz adres | krolowie ile | marsz sekundy | buduj x_m y_m | burz | uzyj | cofnij | stan nazwa   (gra we dwoje; po dołączeniu gość czyta plik z końcówką .gosc)
 //   granica x_m y_m   (król biegnie na zewnątrz; nie może wyjść poza świat)
@@ -82,7 +83,7 @@ void UKoronaSwiatProba::Tick(float Delta)
 		PienR = 0.f;
 	}
 	// zdjęcie z nazwą od "z": na koniec kamera staje przy najbliższym zwierzęciu
-	if (Zdjecie.StartsWith(TEXT("z")) && !bZrobione && Zegar > Czeka - 1.2f && Zegar - Delta <= Czeka - 1.2f)
+	if (Kamera && !bInterfejs && Zdjecie.StartsWith(TEXT("z")) && !bZrobione && Zegar > Czeka - 1.2f && Zegar - Delta <= Czeka - 1.2f)
 	{
 		AKoronaZwierz* N = nullptr;
 		for (TActorIterator<AKoronaZwierz> It(GetWorld()); It; ++It) if (!N || It->GetDistanceTo(Kamera) < N->GetDistanceTo(Kamera)) N = *It;
@@ -339,6 +340,8 @@ void UKoronaSwiatProba::Tick(float Delta)
 			if (L[1] == TEXT("zainstaluj")) A->Zainstaluj();
 			Czeka = L.Num() >= 3 ? F(2) : 1.f;
 		}
+	if (L.Num() >= 2 && L[0] == TEXT("graj") && St) { St->ZacznijGre(L[1] == TEXT("wczytaj")); Czeka = 5.f; }
+	if (L.Num() && L[0] == TEXT("zapisz") && St) UE_LOG(LogTemp, Display, TEXT("PROBA zapis: %s"), St->ZapiszKrolestwo() ? TEXT("OK") : TEXT("ZLE"));
 	if (L.Num() && L[0] == TEXT("zaloz") && Siec) { const bool b = Siec->Zaloz(); UE_LOG(LogTemp, Display, TEXT("PROBA zaloz: %s, tryb %d"), b ? TEXT("OK") : *Siec->Komunikat, int32(GetWorld()->GetNetMode())); }
 	if (L.Num() >= 2 && L[0] == TEXT("dolacz") && Siec) { const bool b = Siec->Dolacz(L[1]); UE_LOG(LogTemp, Display, TEXT("PROBA dolacz: %s"), b ? TEXT("OK") : *Siec->Komunikat); Czeka = 300.f; }
 	if (L.Num() >= 2 && L[0] == TEXT("krolowie")) { CzekaNaKroli = F(1); Czeka = 1.f; }
