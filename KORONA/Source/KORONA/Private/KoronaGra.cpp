@@ -21,6 +21,7 @@
 #include "KoronaIkony.h"
 #include "KoronaKamera.h"
 #include "KoronaKowal.h"
+#include "KoronaMieszkaniec.h"
 #include "KoronaWystawa.h"
 #include "KoronaKrol.h"
 #include "KoronaLas.h"
@@ -527,7 +528,7 @@ void AKoronaTrybGry::StartPlay()
 	if (!Pogoda) Pogoda = GetWorld()->SpawnActor<AKoronaPogoda>();
 	Super::StartPlay();
 	bProba = FParse::Param(FCommandLine::Get(), TEXT("KoronaZrzuty"));
-	if (GetWorld()->GetMapName().EndsWith(TEXT("Poligon")) && !FParse::Param(FCommandLine::Get(), TEXT("KoronaIkony"))) { AKoronaKowal::PostawPodglad(GetWorld()); PostawWystawe(GetWorld()); }
+	if (GetWorld()->GetMapName().EndsWith(TEXT("Poligon")) && !FParse::Param(FCommandLine::Get(), TEXT("KoronaIkony"))) { AKoronaKowal::PostawPodglad(GetWorld()); AKoronaMieszkaniec::PostawPodglad(GetWorld()); PostawWystawe(GetWorld()); }
 	if (FParse::Param(FCommandLine::Get(), TEXT("KoronaIkony"))) { Pogoda->Wybierz(0, true); Pogoda->Godzina = 14.f; GetWorld()->SpawnActor<AKoronaIkony>(); }
 }
 
